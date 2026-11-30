@@ -207,9 +207,11 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .member-card-gallery{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;border-radius:inherit;padding:0;background:transparent;cursor:pointer}
 .member-card-gallery:focus-visible{outline:3px solid var(--plum);outline-offset:-4px}
 .member-grid .member-links a{position:relative;z-index:2}
-.member-posts-dialog{width:min(900px,calc(100% - 24px));padding:clamp(14px,3vw,26px);background:var(--gallery-accent,#fff)}
-.member-posts-dialog .video-dialog-header{align-items:flex-start;background:#ffffff4d;border:1px solid #23212730;border-radius:16px;padding:clamp(12px,2.5vw,20px);margin-bottom:18px}
-.member-posts-profile{display:grid;grid-template-columns:clamp(64px,12vw,104px) minmax(0,1fr);align-items:start;gap:clamp(10px,2vw,18px);min-width:0}
+.member-posts-dialog{width:min(800px,calc(100% - 24px));padding:0;background:#fff}
+.member-posts-dialog .video-dialog-header{position:sticky;top:0;z-index:2;align-items:flex-start;background:#faf8fb;background:color-mix(in srgb,var(--gallery-accent,#fff) 20%,white);border-bottom:1px solid var(--line);padding:clamp(10px,2vw,16px);margin:0}
+.member-posts-body{padding:clamp(10px,2vw,16px)}
+.member-posts-more{display:flex;justify-content:center;margin-top:12px}
+.member-posts-profile{display:grid;grid-template-columns:clamp(48px,10vw,76px) minmax(0,1fr);align-items:start;gap:clamp(10px,2vw,18px);min-width:0}
 .member-posts-profile-photo{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px}
 .member-posts-profile-copy h2{margin:0 0 8px;font-size:clamp(17px,3vw,26px);line-height:1.25}
 .member-posts-profile-copy :is(.member-facts,.member-links){margin:0;padding:0}
@@ -220,12 +222,13 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .member-posts-profile-copy .member-social{min-height:32px;padding:3px 9px}
 #member-posts-status{margin:12px 0}
 #member-posts-status:empty,#member-posts-list:empty{display:none}
-#member-posts-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
-.member-gallery-photo{display:grid;place-items:center;overflow:hidden;aspect-ratio:4/5;border-radius:14px;background:#2321270a;outline-offset:-3px}
-.member-gallery-photo:only-child{grid-column:1/-1;width:min(100%,500px);justify-self:center}
-.member-gallery-photo img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+#member-posts-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-radius:12px;overflow:hidden}
+@media(min-width:561px){#member-posts-list:has(:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.member-gallery-photo{display:grid;place-items:center;overflow:hidden;aspect-ratio:4/5;background:#2321270a;outline-offset:-3px}
+
+.member-gallery-photo img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 25%}
 .member-gallery-photo span{padding:16px;text-align:center;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:560px){#member-posts-list{grid-template-columns:minmax(0,1fr)}}
+
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.member-gallery-photo img{transition:transform .2s ease}.member-gallery-photo:hover img{transform:scale(1.025)}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .member-grid .member{transition:transform .26s ease,box-shadow .26s ease,border-color .26s ease}
@@ -612,8 +615,11 @@ Wow
     </div>
     <form method="dialog"><button class="video-dialog-close" autofocus>닫기</button></form>
   </div>
-  <p id="member-posts-status" role="status"></p>
-  <div id="member-posts-list"></div>
+  <div class="member-posts-body">
+    <p id="member-posts-status" role="status"></p>
+    <div id="member-posts-list"></div>
+    <div class="member-posts-more"><a class="button" id="member-posts-more" target="_blank" rel="noopener">X에서 사진 더 보기 ↗</a></div>
+  </div>
 </dialog>
 <footer><div class="wrap split"><span>이 사이트는 Hikomaleg의 비공식 팬 사이트입니다. 공식 정보는 공식 채널을 확인해 주세요.</span><a href="https://x.com/Hikomaleg_info">@Hikomaleg_info</a></div></footer>
 <script>
@@ -769,7 +775,8 @@ function parseLatestPosts(csv) {
   const urlColumn = headers.indexOf('url');
   const activeColumn = headers.indexOf('active');
   const imageColumn = headers.indexOf('image_url');
-  if ([memberColumn, urlColumn, activeColumn, imageColumn].includes(-1) || !headers.includes('date')) {
+  const dateColumn = headers.indexOf('date');
+  if ([memberColumn, urlColumn, activeColumn, imageColumn, dateColumn].includes(-1)) {
     throw new Error('Invalid latest_posts headers');
   }
 
@@ -787,6 +794,7 @@ function parseLatestPosts(csv) {
     grouped.get(member).set(post[2], {
       url: 'https://x.com/' + post[1] + '/status/' + post[2],
       image,
+      date: Date.parse(values[dateColumn]),
     });
   }
   return grouped;
@@ -830,14 +838,21 @@ async function showMemberPosts(card) {
   );
   memberPostsStatus.textContent = '사진을 불러오는 중…';
   memberPostsList.replaceChildren();
+  const account = new URL(card.querySelector('.member-x').href).pathname.split('/')[1];
+  const search = new URL('https://x.com/search');
+  search.searchParams.set('q', 'from:' + account + ' filter:images');
+  search.searchParams.set('f', 'live');
+  document.getElementById('member-posts-more').href = search.href;
   memberPostsDialog.showModal();
+  memberPostsDialog.scrollTop = 0;
 
   try {
     const grouped = await loadMemberPosts();
     if (!memberPostsDialog.open || memberPostsView !== view) return;
     const posts = [...(grouped.get(member) || [])]
-      .sort(([a], [b]) => b.length - a.length || b.localeCompare(a))
-      .slice(0, 3);
+      .sort(([a, first], [b, second]) =>
+        (second.date || 0) - (first.date || 0) || b.length - a.length || b.localeCompare(a))
+      .slice(0, 6);
     memberPostsStatus.textContent = posts.length ? '' : '표시할 사진이 없습니다.';
 
     for (const [index, [, post]] of posts.entries()) {
