@@ -830,7 +830,7 @@ async function showMemberPosts(card) {
   const account = new URL(card.querySelector('.member-x').href).pathname.split('/')[1];
   const search = new URL('https://x.com/search');
   search.searchParams.set('q', 'from:' + account + ' filter:images');
-  search.searchParams.set('f', 'live');
+  search.searchParams.set('f', 'media');
   document.getElementById('member-posts-more').href = search.href;
   memberPostsDialog.showModal();
   memberPostsDialog.scrollTop = 0;
