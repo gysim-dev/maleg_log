@@ -204,16 +204,29 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .member-card-gallery{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;border-radius:inherit;padding:0;background:transparent;cursor:pointer}
 .member-card-gallery:focus-visible{outline:3px solid var(--plum);outline-offset:-4px}
 .member-grid .member-links a{position:relative;z-index:2}
-.member-posts-dialog{width:min(980px,calc(100% - 24px));padding:clamp(14px,3vw,26px)}
-.member-posts-dialog .video-dialog-header{position:sticky;top:0;z-index:1;background:#fff;padding:8px 0 12px;border-bottom:1px solid var(--line)}
+.member-posts-dialog{width:min(900px,calc(100% - 24px));padding:clamp(14px,3vw,26px)}
+.member-posts-dialog[data-member="뮤미"]{--gallery-accent:#fff3e9}
+.member-posts-dialog[data-member="에나"]{--gallery-accent:#fff9e3}
+.member-posts-dialog[data-member="논"]{--gallery-accent:#f5f3f6}
+.member-posts-dialog .video-dialog-header{align-items:flex-start;background:var(--gallery-accent,#f5f3f6);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,2.5vw,20px);margin-bottom:18px}
+.member-posts-profile{display:grid;grid-template-columns:clamp(64px,12vw,104px) minmax(0,1fr);align-items:start;gap:clamp(10px,2vw,18px);min-width:0}
+.member-posts-profile-photo{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px}
+.member-posts-profile-copy h2{margin:0 0 8px;font-size:clamp(17px,3vw,26px);line-height:1.25}
+.member-posts-profile-copy :is(.member-facts,.member-links){margin:0;padding:0}
+.member-posts-profile-copy .member-facts{display:flex;flex-wrap:wrap;gap:4px 14px}
+.member-posts-profile-copy .member-facts div{display:flex;grid-template-columns:none;flex-wrap:wrap;gap:4px;margin:0}
+.member-posts-profile-copy .member-facts dd{margin:0}
+.member-posts-profile-copy .member-links{margin-top:8px;gap:6px}
+.member-posts-profile-copy .member-social{min-height:32px;padding:3px 9px}
 #member-posts-status{margin:12px 0}
 #member-posts-status:empty,#member-posts-list:empty{display:none}
 #member-posts-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
-#member-posts-list article{min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--paper)}
-#member-posts-list article:only-child{grid-column:1/-1;width:min(100%,550px);justify-self:center}
-#member-posts-list article > a{display:inline-block;margin:4px 0 2px;font-size:.875rem;font-weight:700;color:var(--plum);text-decoration:underline;text-underline-offset:3px}
-#member-posts-list iframe{display:revert;aspect-ratio:auto;height:revert;min-height:0;background:transparent}
-@media(max-width:720px){#member-posts-list{grid-template-columns:minmax(0,1fr)}}
+.member-gallery-photo{display:grid;place-items:center;overflow:hidden;aspect-ratio:4/5;border-radius:14px;background:var(--gallery-accent,var(--paper));outline-offset:-3px}
+.member-gallery-photo:only-child{grid-column:1/-1;width:min(100%,500px);justify-self:center}
+.member-gallery-photo img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.member-gallery-photo span{padding:16px;text-align:center;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){#member-posts-list{grid-template-columns:minmax(0,1fr)}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.member-gallery-photo img{transition:transform .2s ease}.member-gallery-photo:hover img{transform:scale(1.025)}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .member-grid .member{transition:transform .26s ease,box-shadow .26s ease,border-color .26s ease}
   .member-grid .member > img{transition:filter .26s ease}
@@ -592,7 +605,13 @@ Wow
 </main>
 <dialog id="video-dialog" class="video-dialog" aria-labelledby="video-dialog-title"><div class="video-dialog-header"><h2 id="video-dialog-title">직캠 재생</h2><form method="dialog"><button class="video-dialog-close" autofocus>닫기</button></form></div><iframe id="video-dialog-player" title="YouTube 직캠 플레이어" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><p class="video-dialog-actions"><a id="video-dialog-source" target="_blank" rel="noopener">YouTube에서 보기</a></p></dialog>
 <dialog id="member-posts-dialog" class="video-dialog member-posts-dialog" aria-labelledby="member-posts-title">
-  <div class="video-dialog-header"><h2 id="member-posts-title">갤러리</h2><form method="dialog"><button class="video-dialog-close" autofocus>닫기</button></form></div>
+  <div class="video-dialog-header">
+    <div class="member-posts-profile">
+      <img class="member-posts-profile-photo" alt="">
+      <div class="member-posts-profile-copy"><h2 id="member-posts-title">갤러리</h2><div id="member-posts-details"></div></div>
+    </div>
+    <form method="dialog"><button class="video-dialog-close" autofocus>닫기</button></form>
+  </div>
   <p id="member-posts-status" role="status"></p>
   <div id="member-posts-list"></div>
 </dialog>
@@ -731,6 +750,15 @@ render();
 const latestPostsCsv = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTePHNcKwQ1N5A2RkP3c45_dgkJNvugsG2DKPwrsMmdrAwpPObwD_ddh-EuOoczIqAhfPVv4NfvxDZW/pub?gid=1165678382&single=true&output=csv';
 const membersByName = new Map([['myumi', '뮤미'], ['ena', '에나'], ['non', '논']]);
 
+function parseGalleryImageUrl(value) {
+  try {
+    const image = new URL(value);
+    return image.protocol === 'https:' && !image.username && !image.password ? image.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function parseLatestPosts(csv) {
   // Match complete CSV fields, including escaped quotes and embedded line breaks.
   const rows = csv.replace(/^\uFEFF/, '').match(/(?:[^,"\r\n]|,|"(?:[^"]|"")*")+/g) || [];
@@ -740,7 +768,8 @@ function parseLatestPosts(csv) {
   const memberColumn = headers.indexOf('member');
   const urlColumn = headers.indexOf('url');
   const activeColumn = headers.indexOf('active');
-  if ([memberColumn, urlColumn, activeColumn].includes(-1) || !headers.includes('date')) {
+  const imageColumn = headers.indexOf('image_url');
+  if ([memberColumn, urlColumn, activeColumn, imageColumn].includes(-1) || !headers.includes('date')) {
     throw new Error('Invalid latest_posts headers');
   }
 
@@ -752,8 +781,13 @@ function parseLatestPosts(csv) {
     const member = membersByName.get(name);
     const post = values[urlColumn]?.match(/^https:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/(Hikomaleg_(?:Myumi|Ena|Non))\/status\/(\d{1,20})(?:\/(?:photo|video)\/\d+)?\/?(?:[?#].*)?$/i);
     if (!member || !post || post[1].toLowerCase() !== 'hikomaleg_' + name) continue;
+    const image = parseGalleryImageUrl(values[imageColumn]);
+    if (!image) continue;
     if (!grouped.has(member)) grouped.set(member, new Map());
-    grouped.get(member).set(post[2], 'https://x.com/' + post[1] + '/status/' + post[2]);
+    grouped.get(member).set(post[2], {
+      url: 'https://x.com/' + post[1] + '/status/' + post[2],
+      image,
+    });
   }
   return grouped;
 }
@@ -763,7 +797,6 @@ const memberPostsTitle = document.getElementById('member-posts-title');
 const memberPostsStatus = document.getElementById('member-posts-status');
 const memberPostsList = document.getElementById('member-posts-list');
 let memberPostsRequest;
-let xWidgetsRequest;
 let memberPostsView;
 
 function loadMemberPosts() {
@@ -782,26 +815,19 @@ function loadMemberPosts() {
   return memberPostsRequest;
 }
 
-function loadMemberPostWidgets() {
-  if (window.twttr?.widgets) return Promise.resolve(window.twttr.widgets);
-  if (!xWidgetsRequest) {
-    xWidgetsRequest = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://platform.twitter.com/widgets.js';
-      script.async = true;
-      script.onload = () => window.twttr?.widgets ? resolve(window.twttr.widgets) : reject();
-      script.onerror = reject;
-      document.head.append(script);
-    });
-  }
-  return xWidgetsRequest;
-}
-
-async function showMemberPosts(member) {
+async function showMemberPosts(card) {
+  const member = card.dataset.member;
   const view = Symbol();
   memberPostsView = view;
-  memberPostsTitle.textContent = member + ' 갤러리';
-  memberPostsStatus.textContent = '게시물을 불러오는 중…';
+  memberPostsDialog.dataset.member = member;
+  memberPostsTitle.textContent = card.querySelector('.member-name').textContent.trim() + ' 갤러리';
+  const profileImage = memberPostsDialog.querySelector('.member-posts-profile-photo');
+  profileImage.src = card.querySelector(':scope > img').src;
+  memberPostsDialog.querySelector('#member-posts-details').replaceChildren(
+    card.querySelector('.member-facts').cloneNode(true),
+    card.querySelector('.member-links').cloneNode(true),
+  );
+  memberPostsStatus.textContent = '사진을 불러오는 중…';
   memberPostsList.replaceChildren();
   memberPostsDialog.showModal();
 
@@ -811,25 +837,32 @@ async function showMemberPosts(member) {
     const posts = [...(grouped.get(member) || [])]
       .sort(([a], [b]) => b.length - a.length || b.localeCompare(a))
       .slice(0, 3);
-    memberPostsStatus.textContent = posts.length ? '' : '표시할 게시물이 없습니다.';
+    memberPostsStatus.textContent = posts.length ? '' : '표시할 사진이 없습니다.';
 
-    for (const [id, url] of posts) {
-      const article = document.createElement('article');
-      const widget = document.createElement('div');
+    for (const [index, [, post]] of posts.entries()) {
       const link = document.createElement('a');
-      link.href = url;
+      link.className = 'member-gallery-photo';
+      link.href = post.url;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = 'X에서 원본 보기';
-      article.append(widget, link);
-      memberPostsList.append(article);
-      loadMemberPostWidgets().then(widgets => {
-        if (widget.isConnected && memberPostsDialog.open) return widgets.createTweet(id, widget, { dnt: true, lang: 'ko', conversation: 'none' });
-      }).catch(() => {});
+      link.setAttribute('aria-label', member + ' 사진 ' + (index + 1) + '의 X 원본 게시물 열기');
+
+      const image = document.createElement('img');
+      image.alt = member + ' 갤러리 사진 ' + (index + 1);
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      image.addEventListener('error', () => {
+        const fallback = document.createElement('span');
+        fallback.textContent = 'X에서 원본 사진 보기';
+        link.replaceChildren(fallback);
+      }, { once: true });
+      image.src = post.image;
+      link.append(image);
+      memberPostsList.append(link);
     }
   } catch (error) {
     if (memberPostsDialog.open && memberPostsView === view) {
-      memberPostsStatus.textContent = '게시물을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+      memberPostsStatus.textContent = '사진을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
       console.warn('latest_posts:', error);
     }
   }
@@ -843,7 +876,7 @@ for (const card of document.querySelectorAll('.member-grid article[data-member]'
   button.setAttribute('aria-label', member + ' 갤러리 열기');
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-controls', 'member-posts-dialog');
-  button.addEventListener('click', () => showMemberPosts(member));
+  button.addEventListener('click', () => showMemberPosts(card));
   card.prepend(button);
 }
 memberPostsDialog.addEventListener('close', () => memberPostsList.replaceChildren());
