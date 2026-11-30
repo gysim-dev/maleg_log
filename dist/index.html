@@ -201,6 +201,9 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .member-links .member-social{margin:0}
 @media(max-width:640px){.member-links{padding-inline:8px}}
 .member-grid .member{position:relative;isolation:isolate}
+@media(hover:hover) and (pointer:fine){
+  .member-grid .member:hover{z-index:3;box-shadow:0 18px 38px #3824374d;border-color:var(--plum)}
+}
 .member-card-gallery{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;border-radius:inherit;padding:0;background:transparent;cursor:pointer}
 .member-card-gallery:focus-visible{outline:3px solid var(--plum);outline-offset:-4px}
 .member-grid .member-links a{position:relative;z-index:2}
@@ -227,7 +230,7 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .member-grid .member{transition:transform .26s ease,box-shadow .26s ease,border-color .26s ease}
   .member-grid .member > img{transition:filter .26s ease}
-  .member-grid .member:hover{z-index:3;transform:translateY(-8px) scale(1.055);box-shadow:0 18px 38px #3824374d;border-color:var(--plum)}
+  .member-grid .member:hover{transform:translateY(-8px) scale(1.055)}
   .member-grid .member:hover > img{filter:brightness(1.045)}
 }
 </style></head><body>
