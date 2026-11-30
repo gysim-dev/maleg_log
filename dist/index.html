@@ -200,6 +200,7 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .member-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 14px 14px}
 .member-links .member-social{margin:0}
 @media(max-width:640px){.member-links{padding-inline:8px}}
+.member-grid .member{cursor:pointer}
 .member-links .member-posts-button{justify-content:center;border-color:var(--plum);background:var(--plum);color:white;cursor:pointer}
 .member-posts-button:focus-visible{outline:2px solid var(--plum);outline-offset:3px}
 .member-posts-dialog{width:min(980px,calc(100% - 24px));padding:clamp(14px,3vw,26px)}
@@ -840,6 +841,9 @@ for (const card of document.querySelectorAll('.member-grid article[data-member]'
   button.setAttribute('aria-label', member + ' 갤러리 열기');
   button.addEventListener('click', () => showMemberPosts(member));
   card.querySelector('.member-links').append(button);
+  card.addEventListener('click', event => {
+    if (!event.target.closest('a, button')) showMemberPosts(member);
+  });
 }
 memberPostsDialog.addEventListener('close', () => memberPostsList.replaceChildren());
 memberPostsDialog.addEventListener('click', event => {
