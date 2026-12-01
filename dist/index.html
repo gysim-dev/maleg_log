@@ -226,7 +226,8 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
   .member-grid .member:hover{transform:translateY(-2px)}
 }
 .upcoming-list .ticket-date{position:relative}
-.upcoming-list .ticket-date .ticket-countdown{position:absolute;inset-block-start:0;inset-inline-end:7px;transform:translateY(-50%);display:inline-flex;align-items:center;border-radius:99px;padding:2px 5px;margin:0;background:#593955;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;line-height:1.2}
+.upcoming-list .ticket-date .ticket-countdown{position:absolute;inset-block-start:0;inset-inline-end:7px;transform:translateY(-50%);display:inline-flex;align-items:center;border-radius:99px;padding:2px 5px;margin:0;background:#f8d5e5;color:#72234a;font-size:11px;font-weight:800;white-space:nowrap;line-height:1.2}
+.upcoming-list .ticket-date .ticket-countdown[data-today]{background:#f7bbbb;color:#791e2b}
 .schedule-month{margin-top:16px}
 .upcoming-controls .button{font-size:13px;padding:5px 12px}
 </style></head><body>
@@ -661,6 +662,7 @@ function initUpcomingSchedule() {
       const badge = document.createElement("span");
       badge.className = "ticket-countdown";
       badge.textContent = difference === 0 ? "오늘" : "D-1";
+      badge.toggleAttribute("data-today", difference === 0);
       date.querySelector("strong").after(badge);
     }
     upcoming = events.filter(({ day }) => day >= koreanDay).slice(0, 3)
