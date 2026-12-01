@@ -160,9 +160,9 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .upcoming-list .ticket-slot{display:grid;align-content:center;align-self:stretch}
 @media(max-width:640px){
   .upcoming{padding:11px 12px}
-  .upcoming-list .upcoming-event{grid-template-columns:minmax(0,1fr) clamp(7rem,32%,9rem);gap:5px 8px}
-  .upcoming-list .ticket-date{grid-area:1/1;justify-self:start;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;padding:4px 7px}
-  .upcoming-list .ticket-main{grid-area:2/1}
+  .upcoming-list .upcoming-event{grid-template-columns:minmax(0,1fr) clamp(7rem,32%,9rem);gap:6px 8px}
+  .upcoming-list .ticket-date{grid-area:1/1;justify-self:start;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;padding:4px 7px;text-align:start}
+  .upcoming-list .ticket-main{grid-area:2/1;padding-inline-start:7px}
   .upcoming-list .ticket-slot{grid-area:1/2/3/3;grid-template-columns:minmax(0,1fr);border-top:0;border-left:1px dashed #bbaac6;padding:0 0 0 8px;gap:2px}
   .upcoming-list .ticket-slot span{font-size:12px;word-break:keep-all;overflow-wrap:normal}
   .upcoming-list .ticket-slot strong{min-width:0;font-size:clamp(12px,3.4vw,15px);line-height:1.25;white-space:normal;overflow-wrap:normal}
@@ -182,7 +182,7 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 @media(min-width:480px) and (max-width:640px){
   .upcoming-list .upcoming-event{grid-template-columns:6rem minmax(0,1fr) clamp(7rem,27%,9rem)}
   .upcoming-list .ticket-date{grid-area:1/1;justify-self:stretch;padding-inline:6px}
-  .upcoming-list .ticket-main{grid-area:1/2}
+  .upcoming-list .ticket-main{grid-area:1/2;padding-inline-start:0}
   .upcoming-list .ticket-slot{grid-area:1/3}
 }
 [lang="ja"]{font-family:"Noto Sans JP",var(--font-site)}
