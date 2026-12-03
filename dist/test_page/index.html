@@ -138,7 +138,7 @@ choices.forEach(button => button.addEventListener('click', event => {
     message.textContent = `🏆 내 1위는 ${candidates[winner]}!`;
     const target = new URL('https://x.com/intent/tweet');
     target.searchParams.set('text', `내가 뽑은 주먹밥 월드컵 1위는 ${candidates[winner]} 🍙 여러분의 1위는?`);
-    target.searchParams.set('url', 'https://hikomaleg.cloud/test_page/');
+    target.searchParams.set('url', 'https://hikomaleg.cloud/test_page/share/' + winner + '.html');
     share.href = target.href;
     share.hidden = false;
     restart.hidden = false;
