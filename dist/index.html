@@ -156,7 +156,7 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .upcoming-list[data-rolling] .upcoming-event:not([data-current]){visibility:hidden}
 .upcoming-list:not([data-rolling]) .upcoming-event + .upcoming-event{padding-top:12px;border-top:1px dashed #bbaac6}
 .upcoming-controls{display:flex;justify-content:center;margin-top:12px}
-.ticket-slot .ticket-booking{display:inline-flex;justify-self:start;margin-top:2px;padding:2px 0;min-height:28px;border:0;background:transparent;color:#593955;font-size:13px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.ticket-slot :is(.ticket-booking,.ticket-setlist-toggle){display:inline-flex;justify-self:start;margin-top:2px;padding:2px 0;min-height:28px;border:0;background:transparent;color:#593955;font-size:13px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .ticket-main h3,.ticket-main p{overflow-wrap:anywhere}
 .upcoming-list .upcoming-event{grid-template-columns:8.5rem minmax(0,1fr) 11rem}
 .upcoming-list .ticket-slot{display:grid;align-content:center;align-self:stretch}
@@ -168,7 +168,7 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
   .upcoming-list .ticket-slot{grid-area:1/2/3/3;grid-template-columns:minmax(0,1fr);border-top:0;border-left:1px dashed #bbaac6;padding:0 0 0 8px;gap:2px}
   .upcoming-list .ticket-slot span{font-size:12px;word-break:keep-all;overflow-wrap:normal}
   .upcoming-list .ticket-slot strong{min-width:0;font-size:clamp(12px,3.4vw,15px);line-height:1.25;white-space:normal;overflow-wrap:normal}
-  .upcoming-list .ticket-booking{min-width:0;max-width:100%;font-size:12px}
+  .upcoming-list :is(.ticket-booking,.ticket-setlist-toggle){min-width:0;max-width:100%;font-size:12px}
   .upcoming h2{font-size:16px;margin:0}
   .upcoming-list{margin-top:7px}
   .upcoming-list[data-rolling] .upcoming-event:not([data-current]){display:none}
@@ -242,11 +242,11 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .schedule-month[hidden] {display:none}
 
 .ticket-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}
-.ticket-actions .ticket-booking{margin-top:0}
-.ticket-setlist-toggle{display:none}
-#past-shows .ticket-setlist-toggle{display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:2px 7px;border:1px solid #dccde2;border-radius:8px;background:#fff;color:#593955;font:750 12px/1.2 var(--font-site);white-space:nowrap;cursor:pointer}
+.ticket-actions :is(.ticket-booking,.ticket-setlist-toggle){margin-top:0}
+.ticket-actions .ticket-setlist-toggle{appearance:none;align-items:baseline;font-family:inherit;line-height:inherit;white-space:nowrap;cursor:pointer}
+.ticket-actions .ticket-setlist-toggle:hover{text-underline-offset:4px}
+.ticket-slot .ticket-setlist-toggle:not(#past-shows *){display:none}
 .ticket-setlist-toggle:focus-visible{outline:2px solid #85617e;outline-offset:2px}
-.ticket-setlist-toggle[aria-expanded="true"] span{transform:rotate(180deg)}
 .ticket-setlist{grid-column:1/-1;min-width:0;margin:0;padding:10px 12px 10px 32px;border:1px solid #e9e2ea;border-radius:10px;background:#fff;font-size:14px;overflow-wrap:anywhere}
 .ticket-setlist li + li{margin-top:4px}
 </style></head><body>
@@ -577,7 +577,7 @@ Wow
   <div class="ticket-slot"><span>하이코우멜러그 출연</span><strong>19:20–<wbr>19:40</strong>
     <div class="ticket-actions">
       <a class="button ticket-booking" href="https://x.com/Hikomaleg_info/status/2123756824377876577?a=ZLHlpzasUgI7d4wlFKM&amp;s=20" target="_blank" rel="noopener" aria-label="12월 2일 공연 X 예매 안내 열기">X 예매 안내 ↗</a>
-      <button class="ticket-setlist-toggle" type="button" aria-expanded="false" aria-controls="setlist-2026-12-02">SETLIST <span aria-hidden="true">⌄</span></button>
+      <button class="ticket-setlist-toggle" type="button" aria-expanded="false" aria-controls="setlist-2026-12-02">SETLIST ↓</button>
     </div>
   </div>
   <ol class="ticket-setlist" id="setlist-2026-12-02" aria-label="긴급!!! Wave To 공짜 SETLIST" hidden>
@@ -596,7 +596,7 @@ Wow
   <div class="ticket-slot"><span>하이코우멜러그 출연</span><strong>18:50–<wbr>19:10</strong>
     <div class="ticket-actions">
       <a class="button ticket-booking" href="https://x.com/Hikomaleg_info/status/2124873670321676562?a=E24WuyUX8a9JHY_E30E&amp;s=20" target="_blank" rel="noopener" aria-label="12월 3일 공연 X 예매 안내 열기">X 예매 안내 ↗</a>
-      <button class="ticket-setlist-toggle" type="button" aria-expanded="false" aria-controls="setlist-2026-12-03">SETLIST <span aria-hidden="true">⌄</span></button>
+      <button class="ticket-setlist-toggle" type="button" aria-expanded="false" aria-controls="setlist-2026-12-03">SETLIST ↓</button>
     </div>
   </div>
   <ol class="ticket-setlist" id="setlist-2026-12-03" aria-label="DROP SETLIST" hidden>
