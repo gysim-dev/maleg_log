@@ -668,6 +668,15 @@ Wow
   </ol>
 </li>
 <li class="upcoming-event">
+  <time class="ticket-date" datetime="2026-12-11"><strong>12.11</strong><span>2026년 · 금요일</span></time>
+  <div class="ticket-main"><h3>꿈에서, 또 보자</h3><p class="ticket-venue">세티 라이브홀</p>
+    <dl class="ticket-details"><div><dt>예매</dt><dd>20,000원</dd></div><div><dt>현장</dt><dd>25,000원</dd></div></dl>
+  </div>
+  <div class="ticket-slot"><strong>뮤미 게스트 출연</strong>
+    <a class="button ticket-booking" data-booking-label="네이버 예약" href="https://t.co/gOQuKMZUYh" target="_blank" rel="noopener" aria-label="12월 11일 공연 네이버 예약 열기">네이버 예약 ↗</a>
+  </div>
+</li>
+<li class="upcoming-event">
   <time class="ticket-date" datetime="2026-12-13"><strong>12.13</strong><span>2026년 · 일요일</span></time>
   <div class="ticket-main"><h3>EUPHORIC ERROR : The new replicant</h3><p class="ticket-venue">아스트라홀</p>
     <dl class="ticket-details"><div><dt>입장</dt><dd>17:30</dd></div><div><dt>시작</dt><dd>17:50</dd></div><div><dt>예매</dt><dd>22,000원</dd></div><div><dt>현장</dt><dd>25,000원</dd></div></dl>
@@ -780,7 +789,7 @@ function initUpcomingSchedule() {
     for (const { event, day } of events) {
       const link = event.querySelector(".ticket-booking");
       if (!link) continue;
-      const label = day < koreanDay ? "공연 공지" : "X 예매 안내";
+      const label = day < koreanDay ? "공연 공지" : (link.dataset.bookingLabel || "X 예매 안내");
       link.textContent = label + " ↗";
       link.setAttribute("aria-label", event.querySelector("h3").textContent + " " + label + " 열기");
     }
