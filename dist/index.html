@@ -781,10 +781,14 @@ Wow
 
 const reduceEntranceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let lastAnimatedPanel;
+let upcomingEntranceObserver;
 
 function playEntrance(element, from, to, duration, delay = 0) {
-  if (!element || reduceEntranceMotion.matches || !element.animate) return;
-  element.animate([from, to], { duration, delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
+  if (!element || !element.animate) return;
+  const reduced = reduceEntranceMotion.matches;
+  const frames = reduced ? [{ opacity: from.opacity ?? .65 }, { opacity: 1 }] : [from, to];
+  element.animate(frames, { duration: reduced ? Math.min(duration, 240) : duration,
+    delay: reduced ? Math.min(delay, 100) : delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
 }
 
 function riseIn(element, duration, delay = 0) {
@@ -794,6 +798,8 @@ function riseIn(element, duration, delay = 0) {
 function animatePanelEntry(panel, route) {
   if (lastAnimatedPanel === panel) return;
   lastAnimatedPanel = panel;
+  upcomingEntranceObserver?.disconnect();
+  upcomingEntranceObserver = undefined;
   riseIn(route === 'history' ? panel.querySelector('h1') : panel, 300);
   switch (route) {
     case 'home':
@@ -816,9 +822,22 @@ function animatePanelEntry(panel, route) {
       playEntrance(panel.querySelector('.release-layout .rows'), { opacity: 0, translate: '10px 0' },
         { opacity: 1, translate: '0 0' }, 420, 105);
       break;
-    case 'schedule':
-      riseIn(panel.querySelector('section.schedule-month:not([hidden]) .upcoming-event'), 420, 75);
+    case 'schedule': {
+      const cards = panel.querySelectorAll('section.schedule-month:not([hidden]) .upcoming-event');
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach((card, index) => riseIn(card, 420, Math.min(index, 5) * 75));
+        break;
+      }
+      upcomingEntranceObserver = new IntersectionObserver((entries, observer) => {
+        if (lastAnimatedPanel !== panel) return;
+        entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          riseIn(entry.target, 420, Math.min(index, 5) * 75);
+        });
+      }, { threshold: .15 });
+      cards.forEach(card => upcomingEntranceObserver.observe(card));
       break;
+    }
   }
 }
 
