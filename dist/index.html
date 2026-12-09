@@ -779,6 +779,49 @@ Wow
 <footer><div class="wrap split"><span>이 사이트는 Hikomaleg의 비공식 팬 사이트입니다. 공식 정보는 공식 채널을 확인해 주세요.</span><a href="https://x.com/Hikomaleg_info">@Hikomaleg_info</a></div></footer>
 <script>
 
+const reduceEntranceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const visitedPanels = new Set();
+
+function playEntrance(element, from, to, duration, delay = 0) {
+  if (!element || reduceEntranceMotion.matches || !element.animate) return;
+  element.animate([from, to], { duration, delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
+}
+
+function riseIn(element, duration, delay = 0) {
+  playEntrance(element, { opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }, duration, delay);
+}
+
+function animatePanelEntry(panel, route) {
+  riseIn(route === 'history' ? panel.querySelector('h1') : panel, 180);
+  if (visitedPanels.has(panel)) return;
+  visitedPanels.add(panel);
+  switch (route) {
+    case 'home':
+      riseIn(panel.querySelector('.upcoming'), 220);
+      panel.querySelectorAll('.tiles > .archive-card').forEach((card, index) => riseIn(card, 240, 65 * (index + 1)));
+      break;
+    case 'members':
+      panel.querySelectorAll('.member-grid > .member').forEach((card, index) => {
+        const angle = index % 2 ? -10 : 10;
+        playEntrance(card, { opacity: 0, transform: 'perspective(800px) rotateY(' + angle + 'deg) translateY(8px)' },
+          { opacity: 1, transform: 'perspective(800px) rotateY(0deg) translateY(0)' }, 320, 70 * index);
+      });
+      break;
+    case 'fancams':
+      videoItems.filter(item => !item.hidden && item.getBoundingClientRect().top < innerHeight)
+        .slice(0, 6).forEach((item, index) => riseIn(item, 220, 45 * index));
+      break;
+    case 'songs':
+      playEntrance(releaseDisc, { opacity: .55, rotate: '-15deg' }, { opacity: 1, rotate: '0deg' }, 320);
+      playEntrance(panel.querySelector('.release-layout .rows'), { opacity: 0, translate: '10px 0' },
+        { opacity: 1, translate: '0 0' }, 260, 70);
+      break;
+    case 'schedule':
+      riseIn(panel.querySelector('section.schedule-month:not([hidden]) .upcoming-event'), 260, 45);
+      break;
+  }
+}
+
 function initUpcomingSchedule() {
   const schedule = document.querySelector("#home .upcoming");
   const list = schedule.querySelector(".upcoming-list");
@@ -793,7 +836,13 @@ function initUpcomingSchedule() {
     const setlist = document.getElementById(toggle.getAttribute("aria-controls"));
     const expanded = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!expanded));
+    setlist.getAnimations?.().forEach(animation => animation.cancel());
     setlist.hidden = expanded;
+    if (!expanded) {
+      const height = setlist.getBoundingClientRect().height;
+      playEntrance(setlist, { height: '0px', paddingBlock: '0px', opacity: 0, overflow: 'hidden' },
+        { height: height + 'px', paddingBlock: '10px', opacity: 1, overflow: 'hidden' }, 210);
+    }
   });
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let upcoming = [];
@@ -906,6 +955,9 @@ for (const filter of videoFilters) {
       item.hidden = filter.dataset.filter !== '전체' && !item.dataset.category.split(' ').includes(filter.dataset.filter);
     }
     document.getElementById('video-empty').hidden = videoItems.some(item => !item.hidden);
+    const grid = filter.closest('[data-panel="fancams"]').querySelector('.video-grid');
+    grid.getAnimations?.().forEach(animation => animation.cancel());
+    playEntrance(grid, { opacity: .35 }, { opacity: 1 }, 140);
   });
 }
 for (const preview of document.querySelectorAll('[data-video]')) {
@@ -1055,6 +1107,7 @@ function render(moveFocus = false) {
     title?.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
+  animatePanelEntry(active || home, active ? route : 'home');
 }
 for (const img of document.querySelectorAll('.cover img')) {
   const fallback = () => {
