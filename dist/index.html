@@ -128,7 +128,7 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 }
 @media(prefers-reduced-motion:no-preference){
   .history-entry.history-pending{opacity:0}
-  .history-entry.history-expanded{animation:history-expand .5s cubic-bezier(.2,.75,.25,1) both}
+  .history-entry.history-expanded{animation:history-expand .65s cubic-bezier(.2,.75,.25,1) both}
 }
 .history-entry{min-height:180px;isolation:isolate}
 .history-entry::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(90deg,#140e1bf5 0%,#140e1bd9 43%,#140e1b52 100%),var(--history-image) var(--history-position,center) / cover no-repeat}
@@ -780,7 +780,7 @@ Wow
 <script>
 
 const reduceEntranceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const visitedPanels = new Set();
+let lastAnimatedPanel;
 
 function playEntrance(element, from, to, duration, delay = 0) {
   if (!element || reduceEntranceMotion.matches || !element.animate) return;
@@ -792,32 +792,32 @@ function riseIn(element, duration, delay = 0) {
 }
 
 function animatePanelEntry(panel, route) {
-  riseIn(route === 'history' ? panel.querySelector('h1') : panel, 180);
-  if (visitedPanels.has(panel)) return;
-  visitedPanels.add(panel);
+  if (lastAnimatedPanel === panel) return;
+  lastAnimatedPanel = panel;
+  riseIn(route === 'history' ? panel.querySelector('h1') : panel, 300);
   switch (route) {
     case 'home':
-      riseIn(panel.querySelector('.upcoming'), 220);
-      panel.querySelectorAll('.tiles > .archive-card').forEach((card, index) => riseIn(card, 240, 65 * (index + 1)));
+      riseIn(panel.querySelector('.upcoming'), 360);
+      panel.querySelectorAll('.tiles > .archive-card').forEach((card, index) => riseIn(card, 400, 100 * (index + 1)));
       break;
     case 'members':
       panel.querySelectorAll('.member-grid > .member').forEach((card, index) => {
         const angle = index % 2 ? -10 : 10;
         playEntrance(card, { opacity: 0, transform: 'perspective(800px) rotateY(' + angle + 'deg) translateY(8px)' },
-          { opacity: 1, transform: 'perspective(800px) rotateY(0deg) translateY(0)' }, 320, 70 * index);
+          { opacity: 1, transform: 'perspective(800px) rotateY(0deg) translateY(0)' }, 500, 110 * index);
       });
       break;
     case 'fancams':
       videoItems.filter(item => !item.hidden && item.getBoundingClientRect().top < innerHeight)
-        .slice(0, 6).forEach((item, index) => riseIn(item, 220, 45 * index));
+        .slice(0, 6).forEach((item, index) => riseIn(item, 360, 75 * index));
       break;
     case 'songs':
-      playEntrance(releaseDisc, { opacity: .55, rotate: '-15deg' }, { opacity: 1, rotate: '0deg' }, 320);
+      playEntrance(releaseDisc, { opacity: .55, rotate: '-15deg' }, { opacity: 1, rotate: '0deg' }, 500);
       playEntrance(panel.querySelector('.release-layout .rows'), { opacity: 0, translate: '10px 0' },
-        { opacity: 1, translate: '0 0' }, 260, 70);
+        { opacity: 1, translate: '0 0' }, 420, 105);
       break;
     case 'schedule':
-      riseIn(panel.querySelector('section.schedule-month:not([hidden]) .upcoming-event'), 260, 45);
+      riseIn(panel.querySelector('section.schedule-month:not([hidden]) .upcoming-event'), 420, 75);
       break;
   }
 }
@@ -978,10 +978,19 @@ if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-moti
       observer.unobserve(entry.target);
     }
   }, { threshold: .1 });
-  for (const card of document.querySelectorAll('.history-entry')) {
-    card.classList.add('history-pending');
-    historyObserver.observe(card);
+  const historyCards = document.querySelectorAll('.history-entry');
+  function prepareHistoryCards() {
+    for (const card of historyCards) {
+      historyObserver.unobserve(card);
+      card.classList.remove('history-expanded');
+      card.classList.add('history-pending');
+      historyObserver.observe(card);
+    }
   }
+  prepareHistoryCards();
+  addEventListener('hashchange', () => {
+    if (location.hash !== '#history') prepareHistoryCards();
+  });
 }
 
 const releasePanel = document.querySelector('[data-panel="songs"]');
