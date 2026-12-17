@@ -382,17 +382,22 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 :root:not([data-theme="light"]) .history-timeline{border-color:var(--dark-divider)}
 }
 
-.schedule-calendar{max-width:580px;margin:0 auto 16px;padding:10px 14px;background:var(--dark-panel,#faf6fd);border:1px solid var(--line);border-radius:14px}
+.schedule-calendar{width:100%;margin:0 0 16px;padding:clamp(10px,2vw,18px);background:var(--dark-panel,#faf6fd);border:1px solid var(--line);border-radius:14px}
 .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .calendar-toolbar h2{font-size:17px}
 .calendar-toolbar button,.calendar-days button{border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .calendar-toolbar button{width:40px;height:38px;font-size:24px}
 .calendar-toolbar button:disabled{opacity:.35;cursor:default}
 .calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-.calendar-days > *{min-height:32px;display:grid;place-content:center;font-size:13px}
+.calendar-days > *{min-height:clamp(40px,5.8vw,60px);display:grid;place-content:center;font-size:clamp(13px,1.7vw,17px)}
 .calendar-days .calendar-weekday{min-height:24px;color:var(--sub);font-size:12px}
-.calendar-days button{font-weight:750;background:var(--dark-control,#ece0f6);color:var(--plum)}
-.calendar-days button[data-past]{background:transparent;border:1px solid var(--line);color:var(--sub)}
+.calendar-days button{position:relative;font-size:clamp(13px,1.7vw,17px);font-weight:750;background:var(--dark-control,#ece0f6);color:var(--ink)}
+.calendar-days button::after,.calendar-key span::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#ce5496}
+.calendar-days button::after{position:absolute;bottom:4px;left:50%;transform:translateX(-50%)}
+.calendar-days button[data-past]{background:var(--dark-card,#f3edf6);color:var(--ink)}
+.calendar-days button[data-past]::after,.calendar-key span:last-child::before{background:#8b809b}
+.calendar-key{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:9px 0 0;color:var(--sub);font-size:12px}
+.calendar-key span{display:inline-flex;align-items:center;gap:6px}
 .calendar-days [aria-current="date"]{outline:1px solid var(--plum);outline-offset:-1px;border-radius:8px}
 .schedule-calendar button:focus-visible,[data-panel="schedule"] .upcoming-event:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
 [data-panel="schedule"] .upcoming-event{gap:8px 12px;scroll-margin-block-start:12px}
@@ -763,6 +768,7 @@ Wow
     <button type="button" id="calendar-next" aria-label="다음 달">›</button>
   </div>
   <div id="calendar-days" class="calendar-days"></div>
+  <p class="calendar-key"><span>예정 공연</span><span>지난 공연</span></p>
 </section>
 <section class="upcoming schedule-month" aria-labelledby="schedule-2026-12">
 <h2 id="schedule-2026-12">2026년 12월</h2>
@@ -1583,6 +1589,7 @@ addEventListener('hashchange', () => {
 });
 
 const japaneseLabels = {
+  "예정 공연": "今後のライブ",
   "이전 달": "前の月",
   "다음 달": "次の月",
   "앱 설치": "アプリをインストール",
