@@ -340,6 +340,10 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 }
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){.history-entry.history-expanded{animation-duration:.975s}}
 
+@media(min-width:761px){
+  [data-panel="members"] .member-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:744px;margin-inline:0 auto;gap:12px}
+  [data-panel="members"] .member-card-gallery img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 22%}
+}
 [data-panel="members"] .member-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 [data-panel="members"] .member-links .member-social{min-width:0;justify-content:center;padding:4px 2px;gap:4px;font-size:clamp(12px,1.3vw,14px)}
 [data-panel="members"] .member-links .member-social svg{width:13px;height:13px}
