@@ -161,8 +161,8 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 @media(min-width:900px){
   .release-layout{grid-template-columns:142px minmax(0,1fr);gap:clamp(20px,3vw,36px)}
   .release-track-list .rows{gap:0;border-top:1px solid color-mix(in srgb,var(--ink) 13%,transparent)}
-  .release-track-list .record{grid-template-columns:minmax(0,1fr) 155px;align-items:center;column-gap:16px;padding:5px 8px;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:0;background:transparent}
-  .release-track-list .record[data-active]{background:var(--dark-card,#f5ecf6)}
+  [data-panel="songs"] .release-track-list .record{grid-template-columns:minmax(0,1fr) 155px;align-items:center;column-gap:16px;padding:5px 8px;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:0;background:transparent}
+  [data-panel="songs"] .release-track-list .record[data-active]{background:var(--dark-card,#f5ecf6)}
   .release-track-list .release-play{font-size:16px}
   .release-track-list .release-actions{width:auto;grid-template-columns:61px minmax(0,1fr);column-gap:6px}
   [data-panel="songs"] .release-track-list .record .release-actions :is(summary,.release-mix-link){padding-inline:8px;background:transparent;white-space:nowrap}
