@@ -96,6 +96,10 @@ h1,.tile-label strong,.video-info h2{letter-spacing:-.035em}
 #video-dialog{background:var(--dark-panel,#fff)}
 #video-dialog .video-dialog-close{background:var(--dark-control,#eee7f1);color:var(--ink)}
 #video-dialog .video-dialog-actions a{color:var(--plum);text-decoration:underline}
+#mix-sheet-dialog{width:min(960px,calc(100% - 24px));background:var(--dark-panel,#fff);color:var(--ink)}
+#mix-sheet-dialog .video-dialog-close{background:var(--dark-control,#eee7f1)}
+#mix-sheet-dialog iframe{height:min(72dvh,740px);aspect-ratio:auto;background:#fff}
+#mix-sheet-dialog .video-dialog-actions a{color:var(--plum);text-decoration:underline}
 .video-dialog::backdrop{background:#16111bc7}.video-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.video-dialog-header h2{font-size:clamp(15px,3vw,20px);min-width:0}.video-dialog-close{border:0;border-radius:99px;padding:8px 12px;background:#eee7f1;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;flex:none}
 .video-dialog iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0;border-radius:9px;background:#17131a}.video-dialog-actions{margin-top:10px;font-weight:700}
 [data-theme="dark"] .brand-logo,.dark .brand-logo{filter:invert(1)}
@@ -957,6 +961,11 @@ Wow
   <div class="video-dialog-header"><h2 id="schedule-day-title"></h2><form method="dialog"><button class="video-dialog-close" autofocus>닫기</button></form></div>
   <ul id="schedule-day-events" class="upcoming-list"></ul>
 </dialog>
+<dialog id="mix-sheet-dialog" class="video-dialog" aria-labelledby="mix-sheet-title">
+  <div class="video-dialog-header"><h2 id="mix-sheet-title"></h2><form method="dialog"><button class="video-dialog-close" autofocus>닫기</button></form></div>
+  <iframe title="Mix Call Editor" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+  <p class="video-dialog-actions"><a target="_blank" rel="noopener">원본 페이지 열기 ↗</a></p>
+</dialog>
 <dialog id="video-dialog" class="video-dialog" aria-labelledby="video-dialog-title"><div class="video-dialog-header"><h2 id="video-dialog-title">직캠 재생</h2><form method="dialog"><button class="video-dialog-close" autofocus>닫기</button></form></div><iframe id="video-dialog-player" title="YouTube 직캠 플레이어" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><p class="video-dialog-actions"><a id="video-dialog-source" target="_blank" rel="noopener">YouTube에서 보기</a></p></dialog>
 <dialog id="member-posts-dialog" class="video-dialog member-posts-dialog" aria-labelledby="member-posts-title">
   <div class="video-dialog-header">
@@ -1242,6 +1251,29 @@ if (featuredFancam && homeFancamImage) {
   homeFancamImage.src = featuredFancam.src;
   homeFancamImage.hidden = false;
 }
+const mixSheetDialog = document.getElementById('mix-sheet-dialog');
+const mixSheetTitle = document.getElementById('mix-sheet-title');
+const mixSheetFrame = mixSheetDialog.querySelector('iframe');
+const mixSheetSource = mixSheetDialog.querySelector('a');
+for (const link of document.querySelectorAll('.release-mix-link')) {
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.setAttribute('aria-controls', mixSheetDialog.id);
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    mixSheetTitle.textContent = link.closest('.record').querySelector('.release-track-name span').textContent;
+    mixSheetSource.href = link.href;
+    mixSheetFrame.src = link.href;
+    mixSheetDialog.showModal();
+  });
+}
+mixSheetDialog.addEventListener('close', () => {
+  if (!mixSheetDialog.open) mixSheetFrame.removeAttribute('src');
+});
+mixSheetDialog.addEventListener('click', event => {
+  if (event.target === mixSheetDialog) mixSheetDialog.close();
+});
+
 const videoDialog = document.getElementById('video-dialog');
 const videoPlayer = document.getElementById('video-dialog-player');
 const videoTitle = document.getElementById('video-dialog-title');
@@ -1428,7 +1460,10 @@ function render(moveFocus = false) {
   if (route !== 'fancams') closeVideo();
   const scheduleDialog = document.getElementById('schedule-day-dialog');
   if (route !== 'schedule' && scheduleDialog.open) scheduleDialog.close();
-  if (route !== 'songs') closeRelease();
+  if (route !== 'songs') {
+    closeRelease();
+    if (mixSheetDialog.open) mixSheetDialog.close();
+  }
   for (const panel of panels) panel.hidden = panel !== active;
   for (const link of document.querySelectorAll('[data-route]')) {
     if (link.dataset.route === (active ? route : 'home')) link.setAttribute('aria-current', 'page');
@@ -1639,6 +1674,7 @@ const japaneseLabels = {
   "재생하기": "再生",
   "가사": "歌詞",
   "콜·믹스표": "コール・MIX表",
+  "원본 페이지 열기 ↗": "元のページを開く ↗",
   "공연 일정": "ライブスケジュール",
   "아틀리에홀": "アトリエホール",
   "프리즘홀": "プリズムホール",
