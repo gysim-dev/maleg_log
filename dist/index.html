@@ -159,8 +159,14 @@ body:has(.history-panel:not([hidden])) header nav a[aria-current="page"]{color:#
 .release-track-list .release-actions{grid-template-columns:76px minmax(0,1fr)}
 .release-track-list .release-lyrics-text{background:var(--dark-panel,#faf6fc)}
 @media(min-width:900px){
-  .release-track-list .record{grid-template-columns:minmax(0,1fr) minmax(164px,max-content);align-items:center}
-  .release-track-list .record:not(:has(.release-lyrics[open])) .release-actions{width:auto}
+  .release-layout{grid-template-columns:142px minmax(0,1fr);gap:clamp(20px,3vw,36px)}
+  .release-track-list .rows{gap:0;border-top:1px solid color-mix(in srgb,var(--ink) 13%,transparent)}
+  .release-track-list .record{grid-template-columns:minmax(0,1fr) 155px;align-items:center;column-gap:16px;padding:5px 8px;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:0;background:transparent}
+  .release-track-list .record[data-active]{background:var(--dark-card,#f5ecf6)}
+  .release-track-list .release-play{font-size:16px}
+  .release-track-list .release-actions{width:auto;grid-template-columns:61px minmax(0,1fr);column-gap:6px}
+  .release-track-list .release-actions :is(summary,.release-mix-link){padding-inline:8px;background:transparent;white-space:nowrap}
+  .release-track-list .release-actions :is(summary,.release-mix-link):hover{background:var(--dark-control,#f0e8f4)}
   .release-track-list .record:has(.release-lyrics[open]) .release-play,
   .release-track-list .record:has(.release-lyrics[open]) .release-actions{grid-column:1/-1}
 }
