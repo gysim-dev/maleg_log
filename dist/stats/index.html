@@ -8,8 +8,8 @@
 <style>
 @font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-7Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
 @font-face{font-family:SchoolSafetyPoster;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/HakgyoansimPosterB.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-:root{color-scheme:light dark;--bg:#fcfafc;--card:#fff;--ink:#232127;--sub:#665f6c;--line:#e9e2ea;--accent:#75486f;--track:#f0e8f4}
-@media(prefers-color-scheme:dark){:root{--bg:#17141b;--card:#211b26;--ink:#f2edf4;--sub:#c4b8ca;--line:#17131b;--accent:#edb8da;--track:#352a3a}}
+:root{color-scheme:light dark;--bg:#fcfafc;--card:#fff;--ink:#232127;--sub:#665f6c;--line:#e9e2ea;--accent:#75486f;--track:#f0e8f4;--rank-low:#9d879f}
+@media(prefers-color-scheme:dark){:root{--bg:#17141b;--card:#211b26;--ink:#f2edf4;--sub:#c4b8ca;--line:#17131b;--accent:#edb8da;--track:#352a3a;--rank-low:#8d7c96}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
 main{width:min(900px,calc(100% - 32px));margin:clamp(22px,5vw,60px) auto}
@@ -21,7 +21,7 @@ p{margin:0 0 14px}
 .intro,.meta,#status{color:var(--sub)}
 .toolbar:not([hidden]){display:flex;align-items:center;gap:10px;margin:18px 0}
 select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
-select,button,summary{cursor:pointer}
+select,button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .cards,.charts{display:grid;gap:12px}
 .cards{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
@@ -36,9 +36,6 @@ dd{font-family:Paperlogy,system-ui,sans-serif;font-size:clamp(18px,3vw,25px);ove
 .bar-label strong{white-space:nowrap}
 .bar{height:6px;margin-top:5px;background:var(--track);border-radius:99px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--accent);border-radius:inherit}
-.events li{margin:5px 0}
-.events{padding-inline-start:20px}
-details[open] summary{margin-bottom:6px}
 @media(max-width:620px){.charts{grid-template-columns:1fr}.cards{gap:6px}.cards .card{padding:8px}dt{font-size:12px}}
 </style>
 </head>
@@ -82,11 +79,12 @@ function groupBy(events, key) {
   return [...groups];
 }
 
-function renderBars(id, groups, labelFor, expandable = false) {
-  const max = Math.max(1, ...groups.map(([, events]) => events.length));
+function renderBars(id, groups, labelFor, colorByCount = false) {
+  const counts = groups.map(([, events]) => events.length);
+  const max = Math.max(1, ...counts);
+  const min = Math.min(max, ...counts);
   get(id).replaceChildren(...groups.map(([key, events]) => {
     const item = document.createElement('li');
-    const label = document.createElement(expandable ? 'summary' : 'div');
     const line = document.createElement('span');
     line.className = 'bar-label';
     const name = document.createElement('span');
@@ -94,28 +92,18 @@ function renderBars(id, groups, labelFor, expandable = false) {
     const count = document.createElement('strong');
     count.textContent = events.length + '회';
     line.append(name, count);
-    label.append(line);
 
     const bar = document.createElement('div');
     bar.className = 'bar';
     bar.setAttribute('aria-hidden', 'true');
     const fill = document.createElement('span');
     fill.style.width = events.length / max * 100 + '%';
-    bar.append(fill);
-    if (expandable) {
-      const details = document.createElement('details');
-      const list = document.createElement('ul');
-      list.className = 'events';
-      for (const event of events) {
-        const entry = document.createElement('li');
-        entry.textContent = event.date.replaceAll('-', '.') + ' · ' + event.title;
-        list.append(entry);
-      }
-      details.append(label, list);
-      item.append(details, bar);
-    } else {
-      item.append(label, bar);
+    if (colorByCount) {
+      const intensity = max === min ? 100 : Math.round((events.length - min) / (max - min) * 100);
+      fill.style.backgroundColor = 'color-mix(in srgb, var(--accent) ' + intensity + '%, var(--rank-low))';
     }
+    bar.append(fill);
+    item.append(line, bar);
     return item;
   }));
 }
