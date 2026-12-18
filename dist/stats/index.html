@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>지난 공연 통계 | 멜러그 로그</title>
+<style>
+@font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-7Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:SchoolSafetyPoster;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/HakgyoansimPosterB.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+:root{color-scheme:light dark;--bg:#fcfafc;--card:#fff;--ink:#232127;--sub:#665f6c;--line:#e9e2ea;--accent:#75486f;--track:#f0e8f4}
+@media(prefers-color-scheme:dark){:root{--bg:#17141b;--card:#211b26;--ink:#f2edf4;--sub:#c4b8ca;--line:#17131b;--accent:#edb8da;--track:#352a3a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{width:min(900px,calc(100% - 32px));margin:clamp(22px,5vw,60px) auto}
+a{color:var(--accent);text-underline-offset:3px}
+h1,h2{font-family:SchoolSafetyPoster,system-ui,sans-serif;font-weight:400;margin:0 0 12px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.1}
+h2{font-size:22px}
+p{margin:0 0 14px}
+.intro,.meta,#status{color:var(--sub)}
+.toolbar:not([hidden]){display:flex;align-items:center;gap:10px;margin:18px 0}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+select,button,summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cards,.charts{display:grid;gap:12px}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,3vw,22px)}
+dl,dd,ol{margin:0}
+dt,.meta{font-size:14px;color:var(--sub)}
+dd{font-family:Paperlogy,system-ui,sans-serif;font-size:clamp(18px,3vw,25px);overflow-wrap:anywhere}
+.bars{list-style:none;padding:0}
+.bars li+li{margin-top:12px}
+.bar-label{display:flex;justify-content:space-between;gap:8px}
+.bar-label strong{white-space:nowrap}
+.bar{height:6px;margin-top:5px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.events li{margin:5px 0}
+.events{padding-inline-start:20px}
+details[open] summary{margin-bottom:6px}
+@media(max-width:620px){.charts{grid-template-columns:1fr}.cards{gap:6px}.cards .card{padding:8px}dt{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="/#schedule">← 공연 일정</a></p>
+<h1>지난 공연 통계</h1>
+<p class="intro">멜러그 로그에 등록된 지난 공연 기준이에요. 같은 날 열린 별도 공연은 각각 한 건으로 집계해요.</p>
+<div class="toolbar" hidden id="filters"><label for="year">공연 연도</label><select id="year"><option value="">전체</option></select></div>
+<p id="status" role="status">공연 일정을 불러오는 중이에요.</p>
+<button id="retry" type="button" hidden>다시 불러오기</button>
+<div id="dashboard" hidden>
+<dl class="cards">
+<div class="card"><dt>지난 공연</dt><dd id="total"></dd></div>
+<div class="card"><dt>공연장 수</dt><dd id="venue-total"></dd></div>
+<div class="card"><dt>최다 공연장</dt><dd id="top-venue"></dd></div>
+</dl>
+<div class="charts">
+<section class="card"><h2>공연장별 출연 횟수</h2><ol class="bars" id="venues"></ol></section>
+<section class="card"><h2>월별 공연</h2><ol class="bars" id="months"></ol></section>
+</div>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const select = get('year');
+const status = get('status');
+const retry = get('retry');
+const filters = get('filters');
+const dashboard = get('dashboard');
+const sortKorean = new Intl.Collator('ko');
+let pastEvents = [];
+
+function groupBy(events, key) {
+  const groups = new Map();
+  for (const event of events) {
+    const label = key(event);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(event);
+  }
+  return [...groups];
+}
+
+function renderBars(id, groups, labelFor, expandable = false) {
+  const max = Math.max(1, ...groups.map(([, events]) => events.length));
+  get(id).replaceChildren(...groups.map(([key, events]) => {
+    const item = document.createElement('li');
+    const label = document.createElement(expandable ? 'summary' : 'div');
+    const line = document.createElement('span');
+    line.className = 'bar-label';
+    const name = document.createElement('span');
+    name.textContent = labelFor(key);
+    const count = document.createElement('strong');
+    count.textContent = events.length + '회';
+    line.append(name, count);
+    label.append(line);
+
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('span');
+    fill.style.width = events.length / max * 100 + '%';
+    bar.append(fill);
+    if (expandable) {
+      const details = document.createElement('details');
+      const list = document.createElement('ul');
+      list.className = 'events';
+      for (const event of events) {
+        const entry = document.createElement('li');
+        entry.textContent = event.date.replaceAll('-', '.') + ' · ' + event.title;
+        list.append(entry);
+      }
+      details.append(label, list);
+      item.append(details, bar);
+    } else {
+      item.append(label, bar);
+    }
+    return item;
+  }));
+}
+
+function render() {
+  const events = pastEvents.filter(event => !select.value || event.date.startsWith(select.value + '-'));
+  const venues = groupBy(events, event => event.venue).sort((a, b) => b[1].length - a[1].length || sortKorean.compare(a[0], b[0]));
+  const months = groupBy(events, event => event.date.slice(0, 7));
+  get('total').textContent = events.length + '회';
+  get('venue-total').textContent = venues.length + '곳';
+  const best = venues[0]?.[1].length;
+  get('top-venue').textContent = best
+    ? venues.filter(([, shows]) => shows.length === best).map(([venue]) => venue).join(', ') + ' · ' + best + '회'
+    : '—';
+  renderBars('venues', venues, name => name, true);
+  renderBars('months', months, month => month.slice(0, 4) + '년 ' + Number(month.slice(5)) + '월');
+  dashboard.hidden = !events.length;
+  status.hidden = Boolean(events.length);
+  if (!events.length) status.textContent = '등록된 지난 공연이 없어요.';
+}
+
+async function load() {
+  retry.hidden = true;
+  status.hidden = false;
+  status.textContent = '공연 일정을 불러오는 중이에요.';
+  try {
+    const response = await fetch('/', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Schedule unavailable');
+    const schedule = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-panel="schedule"]');
+    if (!schedule) throw new Error('Schedule missing');
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    pastEvents = [...schedule.querySelectorAll('.upcoming-event')].map(card => ({
+      date: card.querySelector('.ticket-date')?.dateTime,
+      title: card.querySelector('h3')?.textContent.trim(),
+      venue: card.querySelector('.ticket-venue')?.textContent.trim() || '공연장 미기재'
+    })).filter(event => event.date && event.date < today && event.title)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    for (const year of new Set(pastEvents.map(event => event.date.slice(0, 4)))) {
+      select.add(new Option(year + '년', year));
+    }
+    filters.hidden = !pastEvents.length;
+    render();
+  } catch {
+    status.textContent = '공연 일정을 불러오지 못했어요.';
+    retry.hidden = false;
+  }
+}
+select.addEventListener('change', render);
+retry.addEventListener('click', load);
+load();
+</script>
+</body>
+</html>
