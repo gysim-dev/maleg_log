@@ -110,6 +110,28 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #song-pairs .bar-label{flex-wrap:wrap}
 @media(max-width:670px){.rhythm-grid{grid-template-columns:1fr}}
 .recap-name{display:block;font-size:.38em;margin-bottom:.22em;line-height:1.05}
+
+.toolbar:not([hidden]){display:grid;gap:12px;padding:12px;margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.filter-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.filter-field{display:inline-flex;align-items:center;gap:8px;padding:4px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;max-width:100%}
+.filter-field label{font:400 16px/1.1 SchoolSafetyPoster,system-ui,sans-serif;white-space:nowrap;color:var(--sub)}
+.filter-field select{min-width:0;max-width:100%;padding:5px 8px;background:var(--panel);border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
+.pair-controls{display:flex;width:fit-content}
+.pair-controls label{font-family:SchoolEraser,system-ui,sans-serif}
+.pair-chips button,.recap-nav a{font:700 13px/1.35 Paperlogy,system-ui,sans-serif}
+.toolbar .recap-nav{margin:0;padding-top:10px;border-top:1px solid var(--line)}
+.share-button{background:#edafff;color:#281633;border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
+#share-url{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+.track-role{--role-bg:#ffab80;--role-ink:#321a25}
+.track-role.closer{--role-bg:#d8b6ff;--role-ink:#281940}
+.track-role h3{font:400 23px/1.2 SchoolEraser,system-ui,sans-serif}
+.role-lead{display:grid;gap:8px;padding:14px;margin-bottom:10px;border-radius:12px;background:linear-gradient(120deg,var(--role-bg),color-mix(in srgb,var(--role-bg) 75%,white));color:var(--role-ink)}
+.role-lead strong{font-size:clamp(20px,4vw,32px);line-height:1.15;overflow-wrap:anywhere}
+.role-lead span{font:700 14px/1.3 Paperlogy,system-ui,sans-serif}
+.role-list li{padding:6px 0;border-bottom:1px solid var(--line)}
+.role-list li+li{margin-top:0}
+.role-list .bar{display:none}
+.track-role .role-list strong{color:var(--role-bg)}
 </style>
 </head>
 <body>
@@ -119,15 +141,22 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
   <h1><span class="recap-name">하이코우멜러그</span>연간 RECAP</h1>
   <p class="intro">멜러그 로그에 등록된 지난 공연을 돌아봐요.</p>
 </header>
-<div class="toolbar" hidden id="filters"><label for="year">리캡 연도</label><select id="year"><option value="">전체 기간</option></select></div>
-<p id="status" role="status">공연 일정을 불러오는 중이에요.</p>
-<button id="retry" type="button" hidden>다시 불러오기</button>
-<div id="dashboard" hidden>
-<nav class="recap-nav" aria-label="리캡 챕터">
+<div class="toolbar" hidden id="filters">
+  <div class="filter-top">
+    <div class="filter-field"><label for="year">리캡 연도</label><select id="year"><option value="">전체 기간</option></select></div>
+    <button class="share-button" id="recap-share" type="button">리캡 공유</button>
+  </div>
+  <nav class="recap-nav" aria-label="리캡 챕터">
   <a class="shows" href="#performance-recap">공연 횟수</a>
   <a class="places" href="#venue-recap">공연장</a>
   <a class="tracks" href="#song-recap">곡</a>
 </nav>
+  <p id="share-status" class="meta" role="status" hidden></p>
+  <input id="share-url" type="url" aria-label="리캡 공유 링크" readonly hidden>
+</div>
+<p id="status" role="status">공연 일정을 불러오는 중이에요.</p>
+<button id="retry" type="button" hidden>다시 불러오기</button>
+<div id="dashboard" hidden>
 <section class="chapter shows" id="performance-recap" aria-labelledby="performance-heading">
   <header class="chapter-header"><h2 id="performance-heading">얼마나 공연했나</h2><p class="chapter-value" id="total"></p><p class="record-context" id="peak-month"></p></header>
   <div class="charts">
@@ -149,11 +178,11 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
   <div class="charts" id="song-charts">
     <details class="card ranking-details"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
     <section class="card roles-card average-card"><h3>공연당 평균 곡 수</h3><p class="chapter-value" id="average-songs"></p><p class="meta" id="complete-coverage"></p></section>
-    <section class="card roles-card"><h3>오프닝 곡 순위</h3><ol class="bars" id="opening-songs"></ol></section>
-    <section class="card roles-card"><h3>마지막 곡 순위</h3><ol class="bars" id="closing-songs"></ol></section>
+    <section class="card track-role opener"><h3>오프닝 곡</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
+    <section class="card track-role closer"><h3>마지막 곡</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
     <section class="card wide-card pair-card">
       <h3>자주 함께 나온 곡 조합</h3>
-      <div class="pair-controls"><label for="pair-song">기준 곡</label><select id="pair-song"><option value="">전체 조합</option></select></div>
+      <div class="pair-controls filter-field"><label for="pair-song">기준 곡</label><select id="pair-song"><option value="">전체 조합</option></select></div>
       <div class="pair-chips" id="pair-chips" role="group" aria-label="자주 나온 곡 바로 선택"></div>
       <p class="meta" id="pair-caption" aria-live="polite"></p>
       <ol class="bars" id="song-pairs"></ol>
@@ -262,6 +291,20 @@ function rank(groups) {
   return groups.sort((a, b) => b[1].length - a[1].length || sortKorean.compare(a[0], b[0]));
 }
 
+function renderRole(id, entries) {
+  const best = entries[0]?.[1].length;
+  const leader = get(id + '-lead');
+  const title = document.createElement('strong');
+  const count = document.createElement('span');
+  title.textContent = best
+    ? entries.filter(([, shows]) => shows.length === best).map(([song]) => song).join(' · ')
+    : '집계할 기록 없음';
+  count.textContent = best ? '1위 · ' + best + '회' : '';
+  count.hidden = !best;
+  leader.replaceChildren(title, count);
+  renderBars(id + '-songs', entries.filter(([, shows]) => shows.length < best), name => name);
+}
+
 function renderSongRecap(events) {
   const recorded = events.filter(event => event.songs.length);
   const complete = recorded.filter(event => !event.partial);
@@ -299,8 +342,8 @@ function renderSongRecap(events) {
     ? (complete.reduce((sum, event) => sum + event.songs.length, 0) / complete.length).toFixed(1) + '곡'
     : '—';
   get('complete-coverage').textContent = '평균과 오프닝·마지막 곡 순위는 전체 세트리스트 ' + complete.length + '건 기준이에요.';
-  renderBars('opening-songs', rank(groupBy(complete, event => singles.get(songKey(event.songs[0])).title)), title => title, true);
-  renderBars('closing-songs', rank(groupBy(complete, event => singles.get(songKey(event.songs.at(-1))).title)), title => title, true);
+  renderRole('opening', rank(groupBy(complete, event => singles.get(songKey(event.songs[0])).title)));
+  renderRole('closing', rank(groupBy(complete, event => singles.get(songKey(event.songs.at(-1))).title)));
   const picker = get('pair-song');
   const previouslySelected = picker.value;
   picker.replaceChildren(new Option('전체 조합', ''), ...songs.map(([title]) => new Option(title, songKey(title))));
@@ -417,7 +460,37 @@ async function load() {
     retry.hidden = false;
   }
 }
+const shareStatus = get('share-status');
+const shareUrl = get('share-url');
+get('recap-share').addEventListener('click', async () => {
+  const url = new URL('/stats/', location.origin);
+  url.searchParams.set('year', select.value || 'all');
+  const title = (select.value ? select.value + '년 ' : '') + '하이코우멜러그 연간 RECAP';
+  shareStatus.hidden = true;
+  shareUrl.hidden = true;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url: url.href });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  shareStatus.hidden = false;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    shareStatus.textContent = '리캡 링크를 복사했어요.';
+  } catch {
+    shareUrl.value = url.href;
+    shareUrl.hidden = false;
+    shareUrl.select();
+    shareStatus.textContent = '선택된 링크를 복사해 공유할 수 있어요.';
+  }
+});
+
 select.addEventListener('change', () => {
+  shareStatus.hidden = true;
+  shareUrl.hidden = true;
   const url = new URL(location.href);
   url.searchParams.set('year', select.value || 'all');
   history.replaceState(null, '', url);
