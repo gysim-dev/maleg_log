@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex">
 <title>하이코우멜러그 연간 RECAP | 멜러그 로그</title>
 <style>
+@font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-7Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:SchoolSafetyPoster;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/HakgyoansimPosterB.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:SchoolPlayground;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_keris@1.0/TTHakgyoansimUndongjangL.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:SchoolTravel;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_keris@1.0/TTHakgyoansimYeohaengR.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:SchoolEraser;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_keris@1.0/TTHakgyoansimJiugaeR.woff2") format("woff2");font-weight:400;font-display:swap}
 
 :root{color-scheme:dark;--bg:#14111c;--panel:#242031;--ink:#fff9ff;--sub:#d4c9df;--line:#443953;--accent:#f2c5ff;--track:#352b43}
 *{box-sizing:border-box}
@@ -163,6 +168,12 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #weekdays .weekday-peak .bar span,#weekdays .weekday-peak strong{color:var(--accent)}
 #weekdays .weekday-peak .bar span{background:var(--accent)}
 @media(max-width:670px){.rhythm-grid{grid-template-columns:1fr}}
+.cover h1{font-family:SchoolSafetyPoster,system-ui,sans-serif}
+.shows .chapter-header h2{font-family:SchoolPlayground,SchoolSafetyPoster,system-ui,sans-serif}
+.places .chapter-header h2{font-family:SchoolTravel,SchoolSafetyPoster,system-ui,sans-serif}
+.tracks .chapter-header h2{font-family:SchoolEraser,SchoolSafetyPoster,system-ui,sans-serif}
+.cover h1,.chapter-header h2{font-weight:400;letter-spacing:normal}
+.chapter-header .chapter-value{font-family:Paperlogy,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -216,7 +227,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
       <p class="meta" id="pair-caption" aria-live="polite"></p>
       <ol class="bars" id="song-pairs"></ol>
     </section>
-    <details class="card ranking-details wide-card"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
+    <details open class="card ranking-details wide-card"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
   </div>
 </section>
 </div>
