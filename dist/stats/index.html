@@ -115,8 +115,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .filter-field select{min-width:0;max-width:100%;padding:5px 8px;background:var(--panel);border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
 .pair-chips button,.recap-nav a{font:700 13px/1.35 Paperlogy,system-ui,sans-serif}
 .toolbar .recap-nav{margin:0;padding-top:10px;border-top:1px solid var(--line)}
-.share-button{background:#edafff;color:#281633;border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
-#share-url{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+.share-button{display:inline-flex;padding:8px 12px;border-radius:10px;text-decoration:none;background:#edafff;color:#281633;border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
 .track-role{--role-bg:#ffab80;--role-ink:#321a25}
 .track-role.closer{--role-bg:#d8b6ff;--role-ink:#281940}
 .track-role h3{font:400 23px/1.2 SchoolEraser,system-ui,sans-serif}
@@ -157,15 +156,14 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 <div class="toolbar" hidden id="filters">
   <div class="filter-top">
     <div class="filter-field"><label for="year">리캡 연도</label><select id="year"><option value="">전체 기간</option></select></div>
-    <button class="share-button" id="recap-share" type="button">리캡 공유</button>
+    <a class="share-button" id="recap-share" target="_blank" rel="noopener noreferrer">X에 공유</a>
   </div>
   <nav class="recap-nav" aria-label="리캡 챕터">
   <a class="shows" href="#performance-recap">공연 횟수</a>
   <a class="places" href="#venue-recap">공연장</a>
   <a class="tracks" href="#song-recap">곡</a>
 </nav>
-  <p id="share-status" class="meta" role="status" hidden></p>
-  <input id="share-url" type="url" aria-label="리캡 공유 링크" readonly hidden>
+
 </div>
 <p id="status" role="status">공연 일정을 불러오는 중이에요.</p>
 <button id="retry" type="button" hidden>다시 불러오기</button>
@@ -433,6 +431,7 @@ function renderSongRecap(events) {
 }
 
 function render() {
+  updateShareLink();
   const events = pastEvents.filter(event => !select.value || event.date.startsWith(select.value + '-'));
   const venues = groupBy(events, event => event.venue).sort((a, b) => b[1].length - a[1].length || sortKorean.compare(a[0], b[0]));
   const months = groupBy(events, event => event.date.slice(0, 7));
@@ -500,37 +499,16 @@ async function load() {
     retry.hidden = false;
   }
 }
-const shareStatus = get('share-status');
-const shareUrl = get('share-url');
-get('recap-share').addEventListener('click', async () => {
-  const url = new URL('/stats/', location.origin);
-  url.searchParams.set('year', select.value || 'all');
-  const title = (select.value ? select.value + '년 ' : '') + '하이코우멜러그 연간 RECAP';
-  shareStatus.hidden = true;
-  shareUrl.hidden = true;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title, url: url.href });
-      return;
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-    }
-  }
-  shareStatus.hidden = false;
-  try {
-    await navigator.clipboard.writeText(url.href);
-    shareStatus.textContent = '리캡 링크를 복사했어요.';
-  } catch {
-    shareUrl.value = url.href;
-    shareUrl.hidden = false;
-    shareUrl.select();
-    shareStatus.textContent = '선택된 링크를 복사해 공유할 수 있어요.';
-  }
-});
+function updateShareLink() {
+  const recap = new URL('/stats/', location.origin);
+  recap.searchParams.set('year', select.value || 'all');
+  const link = new URL('https://x.com/intent/tweet');
+  link.searchParams.set('url', recap.href);
+  link.searchParams.set('text', (select.value ? select.value + '년 ' : '') + '하이코우멜러그 연간 RECAP');
+  get('recap-share').href = link.href;
+}
 
 select.addEventListener('change', () => {
-  shareStatus.hidden = true;
-  shareUrl.hidden = true;
   const url = new URL(location.href);
   url.searchParams.set('year', select.value || 'all');
   history.replaceState(null, '', url);
