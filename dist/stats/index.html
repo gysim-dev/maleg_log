@@ -72,7 +72,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #weekdays .column{grid-template-rows:auto auto;padding:8px 0;border-radius:8px;background:color-mix(in srgb,var(--accent) var(--heat,0%),var(--panel))}
 #weekdays .column-plot{display:none}
 #weekdays .column-label{grid-row:1;font-size:10px}
-#streak{font:700 clamp(26px,5vw,54px)/1.1 Paperlogy,system-ui,sans-serif;color:var(--accent);margin-bottom:8px}
+#streak,#gap-days{font:700 clamp(26px,5vw,54px)/1.1 Paperlogy,system-ui,sans-serif;color:var(--accent);margin-bottom:8px}
 .ranges{display:grid;gap:8px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr))}
 .range{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;background:var(--track)}
 .range time{white-space:nowrap;font-size:12px}
@@ -174,6 +174,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
       <div><h3>요일별 공연</h3><ol class="columns" id="weekdays"></ol></div>
     </section>
     <section class="card streak-card"><h3>최장 연속 공연</h3><p id="streak"></p><p class="meta">같은 날 여러 공연을 해도 하루로 계산해요.</p><ul class="ranges" id="streak-ranges"></ul></section>
+    <section class="card streak-card"><h3>최장 공연 공백</h3><p id="gap-days"></p><p class="meta" id="gap-note"></p><ul class="ranges" id="gap-ranges"></ul></section>
   </div>
 </section>
 <section class="chapter places" id="venue-recap" aria-labelledby="venue-heading">
@@ -227,6 +228,46 @@ function longestRuns(events) {
     if (days === longest) ranges.push([dates[first], dates[last]]);
   }
   return { days: longest, ranges };
+}
+
+function longestGap(events) {
+  const dates = [...new Set(events.map(event => event.date))].sort();
+  let days = 0;
+  let ranges = [];
+  const isoDay = timestamp => new Date(timestamp).toISOString().slice(0, 10);
+  for (let index = 1; index < dates.length; index++) {
+    const previous = Date.parse(dates[index - 1]);
+    const next = Date.parse(dates[index]);
+    const gap = (next - previous) / millisecondsPerDay - 1;
+    if (gap <= 0 || gap < days) continue;
+    if (gap > days) {
+      days = gap;
+      ranges = [];
+    }
+    ranges.push([isoDay(previous + millisecondsPerDay), isoDay(next - millisecondsPerDay)]);
+  }
+  return { days, ranges };
+}
+
+function renderRanges(id, ranges) {
+  get(id).replaceChildren(...ranges.map(([from, to]) => {
+    const item = document.createElement('li');
+    item.className = 'range';
+    const start = document.createElement('time');
+    start.dateTime = from;
+    start.textContent = from;
+    item.append(start);
+    if (from !== to) {
+      const line = document.createElement('span');
+      line.className = 'range-line';
+      line.setAttribute('aria-hidden', 'true');
+      const end = document.createElement('time');
+      end.dateTime = to;
+      end.textContent = to;
+      item.append(line, end);
+    }
+    return item;
+  }));
 }
 
 function songKey(title) {
@@ -412,24 +453,13 @@ function render() {
   renderColumns('weekdays', weekdays.map((_, index) => [index, byWeekday.get(index) ?? []]), index => weekdays[index] + '요일');
   const streak = longestRuns(events);
   get('streak').textContent = streak.days + '일 연속';
-  get('streak-ranges').replaceChildren(...streak.ranges.map(([from, to]) => {
-    const item = document.createElement('li');
-    item.className = 'range';
-    const start = document.createElement('time');
-    start.dateTime = from;
-    start.textContent = from;
-    item.append(start);
-    if (from !== to) {
-      const line = document.createElement('span');
-      line.className = 'range-line';
-      line.setAttribute('aria-hidden', 'true');
-      const end = document.createElement('time');
-      end.dateTime = to;
-      end.textContent = to;
-      item.append(line, end);
-    }
-    return item;
-  }));
+  renderRanges('streak-ranges', streak.ranges);
+  const gap = longestGap(events);
+  get('gap-days').textContent = gap.days ? gap.days + '일' : '—';
+  get('gap-note').textContent = gap.days
+    ? '등록된 두 공연일 사이에 공연 기록이 없던 날짜예요.'
+    : '선택한 기간에 집계할 공연 공백이 없어요.';
+  renderRanges('gap-ranges', gap.ranges);
 
   renderSongRecap(events);
   dashboard.hidden = !events.length;
