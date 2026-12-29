@@ -94,6 +94,21 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #song-pairs .bar{display:block;background:#241a35}
 #song-pairs .bar span{background:var(--accent)}
 #song-pairs .bar-label{align-items:flex-start}
+.card h3{font-family:system-ui,sans-serif;font-weight:750}
+.chapter-header .record-title{font-size:clamp(33px,8vw,86px);overflow-wrap:anywhere;max-width:17ch}
+.chapter-header .record-context{font-weight:700;font-size:clamp(14px,2.5vw,19px)}
+.chapter-header .chapter-value{font-size:clamp(44px,12vw,118px)}
+.rhythm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.venue-podium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:10px}
+.venue-podium li{margin:0!important;background:color-mix(in srgb,var(--accent) 15%,var(--panel));padding:13px;border-radius:10px}
+.venue-podium .bar{display:none}
+.ranking-details summary{cursor:pointer;font-weight:700;padding:4px 0}
+.ranking-details[open] summary{margin-bottom:12px}
+.pair-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.pair-chips button{font-size:13px;padding:5px 10px;border-radius:999px}
+.pair-chips button[aria-pressed="true"]{background:#e5d0ff;color:#28163a;border-color:#e5d0ff}
+#song-pairs .bar-label{flex-wrap:wrap}
+@media(max-width:670px){.rhythm-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -113,28 +128,32 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
   <a class="tracks" href="#song-recap">곡</a>
 </nav>
 <section class="chapter shows" id="performance-recap" aria-labelledby="performance-heading">
-  <header class="chapter-header"><h2 id="performance-heading">얼마나 공연했나</h2><p class="chapter-value" id="total"></p></header>
+  <header class="chapter-header"><h2 id="performance-heading">얼마나 공연했나</h2><p class="chapter-value" id="total"></p><p class="record-context" id="peak-month"></p></header>
   <div class="charts">
-    <section class="card"><h3>월별 공연</h3><ol class="columns" id="months"></ol></section>
-    <section class="card"><h3>요일별 공연</h3><ol class="columns" id="weekdays"></ol></section>
+    <section class="card wide-card rhythm-grid">
+      <div><h3>월별 공연</h3><ol class="columns" id="months"></ol></div>
+      <div><h3>요일별 공연</h3><ol class="columns" id="weekdays"></ol></div>
+    </section>
     <section class="card streak-card"><h3>최장 연속 공연</h3><p id="streak"></p><p class="meta">같은 날 여러 공연을 해도 하루로 계산해요.</p><ul class="ranges" id="streak-ranges"></ul></section>
   </div>
 </section>
 <section class="chapter places" id="venue-recap" aria-labelledby="venue-heading">
-  <header class="chapter-header"><h2 id="venue-heading">어디서 공연했나</h2><p class="chapter-value" id="venue-total"></p></header>
-  <section class="card"><h3>공연장별 출연 횟수</h3><p class="meta" id="top-venue"></p><ol class="bars" id="venues"></ol></section>
+  <header class="chapter-header"><p class="record-context">가장 많이 선 무대</p><h2 class="record-title" id="venue-heading">어디서 공연했나</h2><p class="record-context" id="venue-total"></p></header>
+  <ol class="bars venue-podium" aria-label="다음으로 많이 출연한 공연장" id="venue-podium"></ol>
+  <details class="card ranking-details"><summary>공연장 전체 순위</summary><ol class="bars" id="venues"></ol></details>
 </section>
 <section class="chapter tracks" id="song-recap" aria-labelledby="song-heading">
-  <header class="chapter-header"><h2 id="song-heading">어떤 곡을 불렀나</h2><p class="chapter-value" id="song-total"></p></header>
+  <header class="chapter-header"><p class="record-context">가장 자주 부른 곡</p><h2 class="record-title" id="song-heading">어떤 곡을 불렀나</h2><p class="record-context" id="song-total"></p></header>
   <p class="meta" id="song-coverage"></p>
   <div class="charts" id="song-charts">
-    <section class="card"><h3>곡별 공연 횟수</h3><ol class="bars" id="songs"></ol></section>
+    <details class="card ranking-details"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
     <section class="card roles-card average-card"><h3>공연당 평균 곡 수</h3><p class="chapter-value" id="average-songs"></p><p class="meta" id="complete-coverage"></p></section>
     <section class="card roles-card"><h3>오프닝 곡 순위</h3><ol class="bars" id="opening-songs"></ol></section>
     <section class="card roles-card"><h3>마지막 곡 순위</h3><ol class="bars" id="closing-songs"></ol></section>
     <section class="card wide-card pair-card">
       <h3>자주 함께 나온 곡 조합</h3>
       <div class="pair-controls"><label for="pair-song">기준 곡</label><select id="pair-song"><option value="">전체 조합</option></select></div>
+      <div class="pair-chips" id="pair-chips" role="group" aria-label="자주 나온 곡 바로 선택"></div>
       <p class="meta" id="pair-caption" aria-live="polite"></p>
       <ol class="bars" id="song-pairs"></ol>
     </section>
@@ -185,7 +204,7 @@ function groupBy(events, key) {
   return [...groups];
 }
 
-function renderBars(id, groups, labelFor, colorByCount = false) {
+function renderBars(id, groups, labelFor, colorByCount = false, total = 0) {
   const counts = groups.map(([, events]) => events.length);
   const max = Math.max(1, ...counts);
   const min = Math.min(max, ...counts);
@@ -196,14 +215,14 @@ function renderBars(id, groups, labelFor, colorByCount = false) {
     const name = document.createElement('span');
     name.textContent = labelFor(key);
     const count = document.createElement('strong');
-    count.textContent = events.length + '회';
+    count.textContent = events.length + '회' + (total ? ' · ' + Math.round(events.length / total * 100) + '%' : '');
     line.append(name, count);
 
     const bar = document.createElement('div');
     bar.className = 'bar';
     bar.setAttribute('aria-hidden', 'true');
     const fill = document.createElement('span');
-    fill.style.width = events.length / max * 100 + '%';
+    fill.style.width = events.length / (total || max) * 100 + '%';
     if (colorByCount) {
       const intensity = max === min ? 100 : Math.round((events.length - min) / (max - min) * 100);
       fill.style.backgroundColor = 'color-mix(in srgb, var(--accent) ' + intensity + '%, var(--rank-low))';
@@ -265,7 +284,11 @@ function renderSongRecap(events) {
   }
 
   const songs = rank([...singles.values()].map(({ title, shows }) => [title, [...shows]]));
-  get('song-total').textContent = songs.length + '곡';
+  const topSongCount = songs[0]?.[1].length;
+  get('song-heading').textContent = topSongCount
+    ? songs.filter(([, shows]) => shows.length === topSongCount).map(([title]) => title).join(' · ')
+    : '세트리스트 기록 없음';
+  get('song-total').textContent = topSongCount ? topSongCount + '회 공연 · 전체 ' + songs.length + '곡' : '';
   get('song-charts').hidden = !recorded.length;
   get('song-coverage').textContent = recorded.length
     ? '지난 공연 ' + events.length + '회 중 세트리스트가 등록된 ' + recorded.length + '회 기준이에요.'
@@ -281,6 +304,18 @@ function renderSongRecap(events) {
   const previouslySelected = picker.value;
   picker.replaceChildren(new Option('전체 조합', ''), ...songs.map(([title]) => new Option(title, songKey(title))));
   if (singles.has(previouslySelected)) picker.value = previouslySelected;
+  const quickChoices = [['', '전체'], ...songs.slice(0, 4).map(([title]) => [songKey(title), title])];
+  const chips = quickChoices.map(([key, label]) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = label;
+    chip.addEventListener('click', () => {
+      picker.value = key;
+      updatePairs();
+    });
+    return chip;
+  });
+  get('pair-chips').replaceChildren(...chips);
   const updatePairs = () => {
     const selected = picker.value;
     const basis = singles.get(selected);
@@ -290,7 +325,8 @@ function renderSongRecap(events) {
       const label = members.filter(song => song !== selected).map(song => singles.get(song).title).join(' + ');
       return [[label, shows]];
     }));
-    renderBars('song-pairs', pairRanks.slice(0, 5), title => title, true);
+    chips.forEach((chip, index) => chip.setAttribute('aria-pressed', String(quickChoices[index][0] === selected)));
+    renderBars('song-pairs', pairRanks.slice(0, 5), title => title, true, basis?.shows.size);
     get('pair-caption').textContent = !pairRanks.length
       ? '함께 나온 곡 기록이 없어요.'
       : basis
@@ -305,12 +341,16 @@ function render() {
   const events = pastEvents.filter(event => !select.value || event.date.startsWith(select.value + '-'));
   const venues = groupBy(events, event => event.venue).sort((a, b) => b[1].length - a[1].length || sortKorean.compare(a[0], b[0]));
   const months = groupBy(events, event => event.date.slice(0, 7));
-  get('total').textContent = events.length + '회';
-  get('venue-total').textContent = venues.length + '곳';
+  get('total').textContent = '총 ' + events.length + '번의 공연';
+  const peak = Math.max(0, ...months.map(([, shows]) => shows.length));
+  const peakMonths = months.filter(([, shows]) => shows.length === peak).map(([month]) => month.slice(0, 4) + '년 ' + Number(month.slice(5)) + '월');
+  get('peak-month').textContent = peak ? '가장 바빴던 달 · ' + peakMonths.join(' / ') + ' · ' + peak + '회' : '';
   const best = venues[0]?.[1].length;
-  get('top-venue').textContent = best
-    ? venues.filter(([, shows]) => shows.length === best).map(([venue]) => venue).join(', ') + ' · ' + best + '회'
-    : '—';
+  get('venue-heading').textContent = best
+    ? venues.filter(([, shows]) => shows.length === best).map(([venue]) => venue).join(' · ')
+    : '어디서 공연했나';
+  get('venue-total').textContent = best ? best + '회 출연 · 전체 ' + venues.length + '곳' : '';
+  renderBars('venue-podium', venues.filter(([, shows]) => shows.length < best).slice(0, 2), name => name);
   renderBars('venues', venues, name => name, true);
   renderColumns('months', months.reverse(), month => select.value ? Number(month.slice(5)) + '월' : month.slice(2).replace('-', '.'));
   const weekdayGroups = groupBy(events, event => (new Date(event.date).getUTCDay() + 6) % 7);
