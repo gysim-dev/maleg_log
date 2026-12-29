@@ -159,15 +159,6 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #months .column{grid-template-rows:140px auto}
 #months .column-plot{position:relative}
 #months .column strong{position:absolute;left:50%;bottom:calc(var(--level) + 8px);transform:translateX(-50%);white-space:nowrap}
-#weekdays li{display:grid;grid-template-columns:3.3em minmax(0,1fr) 2.4em;gap:0 9px;align-items:center;font-size:13px}
-#weekdays li+li{margin-top:5px}
-#weekdays .bar-label{display:contents}
-#weekdays .bar-label>span{grid-area:1/1}
-#weekdays strong{grid-area:1/3;text-align:right;color:var(--ink)}
-#weekdays .bar{grid-area:1/2;margin:0;background:#4a3540;height:6px}
-#weekdays .bar span{background:#ac7781}
-#weekdays .weekday-peak .bar span,#weekdays .weekday-peak strong{color:var(--accent)}
-#weekdays .weekday-peak .bar span{background:var(--accent)}
 @media(max-width:670px){.rhythm-grid{grid-template-columns:1fr}}
 .cover h1{font-family:"Pretendard Variable",system-ui,sans-serif}
 .shows .chapter-header h2{font-family:SchoolPlayground,"Pretendard Variable",system-ui,sans-serif}
@@ -192,6 +183,15 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 .chapter .card .meta,.intro,.meta,.record-context,#status,.filter-field label{font-weight:400}
 .chapter .card .bar-label strong,.chapter .card .column strong,.filter-field select,.recap-nav a,.card .pair-chips button{font-weight:600}
 .chapter .card .role-lead strong{font-weight:750}
+
+#weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#weekdays li{margin:0;min-width:0;padding:10px 2px;border-radius:8px;text-align:center;background:color-mix(in srgb,var(--accent) var(--heat,0%),#302836);border:1px solid color-mix(in srgb,var(--accent) 23%,var(--line))}
+#weekdays .bar-label{display:grid;justify-content:center;gap:3px}
+#weekdays .bar-label>span{font-size:clamp(10px,1.2vw,13px);white-space:nowrap;color:var(--ink)}
+#weekdays .bar-label strong{font-size:clamp(12px,1.5vw,18px);color:var(--ink)}
+#weekdays .bar{display:none}
+#weekdays .weekday-peak{background:var(--accent);border-color:var(--accent)}
+#weekdays .weekday-peak .bar-label :is(span,strong){color:#241725}
 </style>
 </head>
 <body>
@@ -221,7 +221,7 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
   <div class="charts">
     <section class="card wide-card rhythm-grid">
       <div><h3>월별 공연</h3><ol class="columns" id="months"></ol></div>
-      <div><h3>요일별 공연</h3><ol class="bars" id="weekdays"></ol></div>
+      <div><h3>요일별 공연</h3><ol class="weekday-heatmap bars" id="weekdays"></ol></div>
     </section>
     <section class="card streak-card"><h3>최장 연속 공연</h3><p id="streak"></p><p class="meta">같은 날 여러 공연을 해도 하루로 계산해요.</p><ul class="ranges" id="streak-ranges"></ul></section>
     <section class="card streak-card"><h3>최장 공연 공백</h3><p id="gap-days"></p><p class="meta" id="gap-note"></p><ul class="ranges" id="gap-ranges"></ul></section>
@@ -341,7 +341,10 @@ function renderBars(id, groups, labelFor, colorByCount = false, total = 0) {
   get(id).replaceChildren(...groups.map(([key, events]) => {
     const item = document.createElement('li');
     if (id === 'song-pairs') item.dataset.tier = String(counts.indexOf(events.length) + 1);
-    if (id === 'weekdays' && events.length === max) item.classList.add('weekday-peak');
+    if (id === 'weekdays') {
+      item.style.setProperty('--heat', Math.round(events.length / max * 47) + '%');
+      if (events.length === max) item.classList.add('weekday-peak');
+    }
     const line = document.createElement('span');
     line.className = 'bar-label';
     const name = document.createElement('span');
