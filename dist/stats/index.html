@@ -144,7 +144,10 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 
 /* Keep recap typography consistent within cards and supporting text. */
 .card,.card :is(h3,p,summary,label,select,button,strong,span,time),
-.intro,.meta,.record-context,#status{
+.intro,.meta,.record-context,#status,
+.card :is(#streak,#gap-days,#average-songs),
+#song-pairs .bar-label>span,
+.card .pair-chips button{
   font-family:system-ui,sans-serif;
 }
 </style>
