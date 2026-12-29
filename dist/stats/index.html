@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>공연 리캡 | 멜러그 로그</title>
+<title>하이코우멜러그 연간 RECAP | 멜러그 로그</title>
 <style>
 @font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-7Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
 @font-face{font-family:SchoolSafetyPoster;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/HakgyoansimPosterB.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
@@ -109,16 +109,17 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .pair-chips button[aria-pressed="true"]{background:#e5d0ff;color:#28163a;border-color:#e5d0ff}
 #song-pairs .bar-label{flex-wrap:wrap}
 @media(max-width:670px){.rhythm-grid{grid-template-columns:1fr}}
+.recap-name{display:block;font-size:.38em;margin-bottom:.22em;line-height:1.05}
 </style>
 </head>
 <body>
 <main>
 <a class="back-link" href="/schedule/">← 공연 일정</a>
 <header class="cover">
-  <h1>공연 리캡</h1>
+  <h1><span class="recap-name">하이코우멜러그</span>연간 RECAP</h1>
   <p class="intro">멜러그 로그에 등록된 지난 공연을 돌아봐요.</p>
 </header>
-<div class="toolbar" hidden id="filters"><label for="year">공연 연도</label><select id="year"><option value="">전체</option></select></div>
+<div class="toolbar" hidden id="filters"><label for="year">리캡 연도</label><select id="year"><option value="">전체 기간</option></select></div>
 <p id="status" role="status">공연 일정을 불러오는 중이에요.</p>
 <button id="retry" type="button" hidden>다시 불러오기</button>
 <div id="dashboard" hidden>
@@ -405,9 +406,10 @@ async function load() {
     })).filter(event => event.date && event.date < today && event.title)
       .sort((a, b) => b.date.localeCompare(a.date));
 
-    for (const year of new Set(pastEvents.map(event => event.date.slice(0, 4)))) {
-      select.add(new Option(year + '년', year));
-    }
+    const years = [...new Set(pastEvents.map(event => event.date.slice(0, 4)))];
+    select.replaceChildren(new Option('전체 기간', ''), ...years.map(year => new Option(year + '년', year)));
+    const requestedYear = new URLSearchParams(location.search).get('year');
+    select.value = requestedYear === 'all' ? '' : years.includes(requestedYear) ? requestedYear : years[0] ?? '';
     filters.hidden = !pastEvents.length;
     render();
   } catch {
@@ -415,7 +417,12 @@ async function load() {
     retry.hidden = false;
   }
 }
-select.addEventListener('change', render);
+select.addEventListener('change', () => {
+  const url = new URL(location.href);
+  url.searchParams.set('year', select.value || 'all');
+  history.replaceState(null, '', url);
+  render();
+});
 retry.addEventListener('click', load);
 load();
 </script>
