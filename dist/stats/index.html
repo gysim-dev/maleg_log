@@ -88,9 +88,6 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .card .bar-label strong,.column strong,.range time{font-family:Paperlogy,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .card .column-label,.card .meta{font-family:system-ui,sans-serif}
 .average-card{display:grid;align-content:center}
-.pair-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.pair-controls label{font-size:13px;font-weight:700}
-.pair-controls select{max-width:100%}
 #song-pairs .bar{display:block;background:#241a35}
 #song-pairs .bar span{background:var(--accent)}
 #song-pairs .bar-label{align-items:flex-start}
@@ -116,8 +113,6 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .filter-field{display:inline-flex;align-items:center;gap:8px;padding:4px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;max-width:100%}
 .filter-field label{font:400 16px/1.1 SchoolSafetyPoster,system-ui,sans-serif;white-space:nowrap;color:var(--sub)}
 .filter-field select{min-width:0;max-width:100%;padding:5px 8px;background:var(--panel);border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
-.pair-controls{display:flex;width:fit-content}
-.pair-controls label{font-family:SchoolEraser,system-ui,sans-serif}
 .pair-chips button,.recap-nav a{font:700 13px/1.35 Paperlogy,system-ui,sans-serif}
 .toolbar .recap-nav{margin:0;padding-top:10px;border-top:1px solid var(--line)}
 .share-button{background:#edafff;color:#281633;border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
@@ -201,7 +196,6 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
     <section class="card track-role closer"><h3>마지막 곡</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
     <section class="card wide-card pair-card">
       <h3>자주 함께 나온 곡 조합</h3>
-      <div class="pair-controls filter-field"><label for="pair-song">기준 곡</label><select id="pair-song"><option value="">전체 조합</option></select></div>
       <div class="pair-chips" id="pair-chips" role="group" aria-label="자주 나온 곡 바로 선택"></div>
       <p class="meta" id="pair-caption" aria-live="polite"></p>
       <ol class="bars" id="song-pairs"></ol>
@@ -221,6 +215,7 @@ const sortKorean = new Intl.Collator('ko');
 const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
 const millisecondsPerDay = 86_400_000;
 let pastEvents = [];
+let selectedPairSong = '';
 
 function longestRuns(events) {
   const dates = [...new Set(events.map(event => event.date))].sort();
@@ -404,24 +399,21 @@ function renderSongRecap(events) {
   get('complete-coverage').textContent = '평균과 오프닝·마지막 곡 순위는 전체 세트리스트 ' + complete.length + '건 기준이에요.';
   renderRole('opening', rank(groupBy(complete, event => singles.get(songKey(event.songs[0])).title)));
   renderRole('closing', rank(groupBy(complete, event => singles.get(songKey(event.songs.at(-1))).title)));
-  const picker = get('pair-song');
-  const previouslySelected = picker.value;
-  picker.replaceChildren(new Option('전체 조합', ''), ...songs.map(([title]) => new Option(title, songKey(title))));
-  if (singles.has(previouslySelected)) picker.value = previouslySelected;
-  const quickChoices = [['', '전체'], ...songs.slice(0, 4).map(([title]) => [songKey(title), title])];
+  if (!singles.has(selectedPairSong)) selectedPairSong = '';
+  const quickChoices = [['', '전체'], ...songs.map(([title]) => [songKey(title), title])];
   const chips = quickChoices.map(([key, label]) => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.textContent = label;
     chip.addEventListener('click', () => {
-      picker.value = key;
+      selectedPairSong = key;
       updatePairs();
     });
     return chip;
   });
   get('pair-chips').replaceChildren(...chips);
   const updatePairs = () => {
-    const selected = picker.value;
+    const selected = selectedPairSong;
     const basis = singles.get(selected);
     const pairRanks = rank([...pairs].flatMap(([key, shows]) => {
       const members = JSON.parse(key);
@@ -437,7 +429,6 @@ function renderSongRecap(events) {
         ? basis.title + '가 나온 ' + basis.shows.size + '회 중 함께 나온 곡 TOP 5예요.'
         : '같은 공연에서 자주 함께 나온 두 곡 TOP 5예요. 곡을 고르면 그 곡의 조합을 볼 수 있어요.';
   };
-  picker.onchange = updatePairs;
   updatePairs();
 }
 
