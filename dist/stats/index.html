@@ -192,6 +192,30 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 #weekdays .bar{display:none}
 #weekdays .weekday-peak{background:var(--accent);border-color:var(--accent)}
 #weekdays .weekday-peak .bar-label :is(span,strong){color:#241725}
+.rhythm-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+.rhythm-grid>div+div{padding-top:14px;border-top:1px solid var(--line)}
+.rhythm-grid #weekdays{grid-template-columns:repeat(7,minmax(0,1fr))}
+.rhythm-records-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.record-block{padding:14px;background:var(--bg);border-radius:12px;min-width:0}
+.record-block h4{margin:0 0 4px;font-size:15px;font-weight:700}
+.record-block .meta{margin-top:8px}
+.record-block .ranges{margin-top:8px}
+#gap-days{color:#d8bfd7}
+.record-block .range{padding:0;background:transparent;flex-wrap:wrap}
+.record-block .range.date-chips{gap:6px}
+.date-chips time{padding:4px 8px;color:#27191c;background:#ffad7e;border-radius:7px}
+.gap-record .range-line{height:2px;background:repeating-linear-gradient(90deg,#b99cae 0 5px,transparent 5px 9px)}
+.venue-ranking #venues li+li{margin-top:6px}
+.venue-ranking #venues .bar{height:5px;margin-top:3px}
+.song-summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;padding:3px 0 5px}
+.song-summary strong{color:var(--accent);font-weight:700}
+.track-role .role-list li{padding:4px 0;font-size:14px}
+.track-role .role-lead{min-height:88px;align-content:center}
+#song-pairs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#song-pairs li:first-child{grid-column:1/-1;padding:clamp(13px,3vw,23px)}
+#song-pairs li:first-child .bar-label>span{font-size:clamp(18px,4vw,30px)}
+#song-pairs .bar-label strong small{margin-inline-start:7px;font-size:12px;font-weight:500}
+@media(max-width:620px){.rhythm-records-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -223,20 +247,31 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
       <div><h3>월별 공연</h3><ol class="columns" id="months"></ol></div>
       <div><h3>요일별 공연</h3><ol class="weekday-heatmap bars" id="weekdays"></ol></div>
     </section>
-    <section class="card streak-card"><h3>최장 연속 공연</h3><p id="streak"></p><p class="meta">같은 날 여러 공연을 해도 하루로 계산해요.</p><ul class="ranges" id="streak-ranges"></ul></section>
-    <section class="card streak-card"><h3>최장 공연 공백</h3><p id="gap-days"></p><p class="meta" id="gap-note"></p><ul class="ranges" id="gap-ranges"></ul></section>
+    <section class="card wide-card rhythm-records"><h3>공연 리듬</h3>
+      <div class="rhythm-records-grid">
+        <section class="record-block streak-record" aria-labelledby="streak-heading">
+          <h4 id="streak-heading">최장 연속 공연</h4><p id="streak"></p>
+          <ul class="ranges" id="streak-ranges"></ul>
+          <p class="meta">같은 날 여러 공연을 해도 하루로 계산해요.</p>
+        </section>
+        <section class="record-block gap-record" aria-labelledby="gap-heading">
+          <h4 id="gap-heading">최장 공연 공백</h4><p id="gap-days"></p>
+          <ul class="ranges" id="gap-ranges"></ul><p class="meta" id="gap-note"></p>
+        </section>
+      </div>
+    </section>
   </div>
 </section>
 <section class="chapter places" id="venue-recap" aria-labelledby="venue-heading">
   <header class="chapter-header"><p class="record-context">가장 많이 선 무대</p><h2 class="record-title" id="venue-heading">어디서 공연했나</h2><p class="record-context" id="venue-total"></p></header>
   <ol class="bars venue-podium" aria-label="다음으로 많이 출연한 공연장" id="venue-podium"></ol>
-  <section class="card"><h3>공연장 전체 순위</h3><ol class="bars" id="venues"></ol></section>
+  <section class="card venue-ranking"><h3>공연장 전체 순위</h3><ol class="bars" id="venues"></ol></section>
 </section>
 <section class="chapter tracks" id="song-recap" aria-labelledby="song-heading">
   <header class="chapter-header"><p class="record-context">가장 자주 부른 곡</p><h2 class="record-title" id="song-heading">어떤 곡을 불렀나</h2><p class="record-context" id="song-total"></p></header>
   <p class="meta" id="song-coverage"></p>
   <div class="charts" id="song-charts">
-    <section class="card roles-card average-card wide-card"><h3>공연당 평균 곡 수</h3><p class="chapter-value" id="average-songs"></p><p class="meta" id="complete-coverage"></p></section>
+    <div class="song-summary wide-card"><p>공연당 평균 <strong id="average-songs"></strong></p><p class="meta" id="complete-coverage"></p></div>
     <section class="card track-role opener"><h3>오프닝 곡</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
     <section class="card track-role closer"><h3>마지막 곡</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
     <section class="card wide-card pair-card">
@@ -299,10 +334,25 @@ function longestGap(events) {
   return { days, ranges };
 }
 
-function renderRanges(id, ranges) {
+function renderRanges(id, ranges, showDays = false) {
   get(id).replaceChildren(...ranges.map(([from, to]) => {
     const item = document.createElement('li');
     item.className = 'range';
+    if (showDays) {
+      const allDays = (Date.parse(to) - Date.parse(from)) / millisecondsPerDay + 1;
+      if (allDays <= 14) {
+        item.classList.add('date-chips');
+        for (let offset = 0; offset < allDays; offset++) {
+          const fullDate = new Date(Date.parse(from) + offset * millisecondsPerDay).toISOString().slice(0, 10);
+          const chip = document.createElement('time');
+          chip.dateTime = fullDate;
+          chip.textContent = fullDate.slice(5).replace('-', '.');
+          chip.title = fullDate;
+          item.append(chip);
+        }
+        return item;
+      }
+    }
     const start = document.createElement('time');
     start.dateTime = from;
     start.textContent = from;
@@ -350,7 +400,14 @@ function renderBars(id, groups, labelFor, colorByCount = false, total = 0) {
     const name = document.createElement('span');
     name.textContent = labelFor(key);
     const count = document.createElement('strong');
-    count.textContent = events.length + '회' + (total ? ' · ' + Math.round(events.length / total * 100) + '%' : '');
+    if (id === 'song-pairs' && total) {
+      count.textContent = Math.round(events.length / total * 100) + '%';
+      const frequency = document.createElement('small');
+      frequency.textContent = events.length + '회';
+      count.append(frequency);
+    } else {
+      count.textContent = events.length + '회';
+    }
     line.append(name, count);
 
     const bar = document.createElement('div');
@@ -504,7 +561,7 @@ function render() {
   renderBars('weekdays', weekdays.map((_, index) => [index, byWeekday.get(index) ?? []]), index => weekdays[index] + '요일');
   const streak = longestRuns(events);
   get('streak').textContent = streak.days + '일 연속';
-  renderRanges('streak-ranges', streak.ranges);
+  renderRanges('streak-ranges', streak.ranges, true);
   const gap = longestGap(events);
   get('gap-days').textContent = gap.days ? gap.days + '일' : '—';
   get('gap-note').textContent = gap.days
