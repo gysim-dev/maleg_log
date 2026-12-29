@@ -6,11 +6,6 @@
 <meta name="robots" content="noindex">
 <title>하이코우멜러그 연간 RECAP | 멜러그 로그</title>
 <style>
-@font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-7Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:SchoolSafetyPoster;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/HakgyoansimPosterB.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:SchoolPlayground;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_keris@1.0/TTHakgyoansimUndongjangL.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:SchoolTravel;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_keris@1.0/TTHakgyoansimYeohaengR.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:SchoolEraser;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_keris@1.0/TTHakgyoansimJiugaeR.woff2") format("woff2");font-weight:400;font-display:swap}
 
 :root{color-scheme:dark;--bg:#14111c;--panel:#242031;--ink:#fff9ff;--sub:#d4c9df;--line:#443953;--accent:#f2c5ff;--track:#352b43}
 *{box-sizing:border-box}
@@ -21,7 +16,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 64px}
 a{color:inherit;text-underline-offset:4px}
 h1,h2,h3,p,ol,ul{margin:0}
 h1,h2{font-weight:400;line-height:1.05}
-h1{font:400 clamp(46px,12vw,140px)/.98 SchoolSafetyPoster,system-ui,sans-serif}
+h1{font:400 clamp(46px,12vw,140px)/.98 system-ui,sans-serif}
 h3{font-size:clamp(16px,2vw,20px);margin-bottom:12px;line-height:1.35}
 :focus-visible{outline:3px solid #f4a7ff;outline-offset:4px}
 .back-link{display:inline-block;margin-bottom:14px;font-size:14px;color:var(--sub)}
@@ -37,13 +32,13 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .recap-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .recap-nav a{padding:7px 13px;border-radius:999px;background:var(--hero);color:#211524;text-decoration:none;font-size:14px;font-weight:750}
 .recap-nav a:hover{text-decoration:underline}
-.shows{--hero:#ff9256;--art:#fb5a87;--accent:#ff9a68;--rank-low:#be6572;--display:SchoolPlayground}
-.places{--hero:#f7dc5f;--art:#94cb63;--accent:#efd35c;--rank-low:#9e9254;--display:SchoolTravel}
-.tracks{--hero:#eee4ff;--art:#af83fa;--accent:#ccabff;--rank-low:#977dbe;--display:SchoolEraser}
+.shows{--hero:#ff9256;--art:#fb5a87;--accent:#ff9a68;--rank-low:#be6572}
+.places{--hero:#f7dc5f;--art:#94cb63;--accent:#efd35c;--rank-low:#9e9254}
+.tracks{--hero:#eee4ff;--art:#af83fa;--accent:#ccabff;--rank-low:#977dbe}
 .chapter{margin:0 0 24px;scroll-margin-top:16px}
 .chapter-header{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;gap:10px;min-height:clamp(175px,28vw,310px);padding:clamp(18px,5vw,52px);margin-bottom:10px;border-radius:22px;color:#241725;background:var(--hero)}
-.chapter-header h2{font-family:var(--display),SchoolSafetyPoster,system-ui,sans-serif;font-size:clamp(27px,7vw,68px)}
-.chapter-value{font:700 clamp(37px,10vw,104px)/.98 Paperlogy,system-ui,sans-serif;letter-spacing:-.045em}
+.chapter-header h2{font-family:system-ui,sans-serif;font-size:clamp(27px,7vw,68px)}
+.chapter-value{font:700 clamp(37px,10vw,104px)/.98 system-ui,sans-serif;letter-spacing:-.045em}
 .chapter-header::before{width:44%;aspect-ratio:1;right:-6%;top:-45%;border-radius:50%;border:clamp(12px,3vw,34px) solid var(--art)}
 .shows .chapter-header::after{inset:auto -4% 14% 50%;height:31%;background:repeating-linear-gradient(125deg,var(--art) 0 14px,transparent 14px 32px);transform:rotate(-10deg)}
 .places .chapter-header::before{border:0;background:var(--art);border-radius:12px;transform:rotate(-21deg);top:-23%}
@@ -68,11 +63,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .column-fill{width:3px;position:relative;background:var(--accent);border-radius:99px}
 #months .column-fill::before{content:"";position:absolute;top:0;left:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);background:var(--accent)}
 #months .is-peak::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
-#weekdays{grid-template-columns:repeat(7,minmax(0,1fr))}
-#weekdays .column{grid-template-rows:auto auto;padding:8px 0;border-radius:8px;background:color-mix(in srgb,var(--accent) var(--heat,0%),var(--panel))}
-#weekdays .column-plot{display:none}
-#weekdays .column-label{grid-row:1;font-size:10px}
-#streak,#gap-days{font:700 clamp(26px,5vw,54px)/1.1 Paperlogy,system-ui,sans-serif;color:var(--accent);margin-bottom:8px}
+#streak,#gap-days{font:700 clamp(26px,5vw,54px)/1.1 system-ui,sans-serif;color:var(--accent);margin-bottom:8px}
 .ranges{display:grid;gap:8px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr))}
 .range{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;background:var(--track)}
 .range time{white-space:nowrap;font-size:12px}
@@ -83,9 +74,9 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #song-pairs .bar{display:none}
 @media(max-width:670px){.charts{grid-template-columns:1fr}.cover::before{right:-36%;top:-65%}.chapter-header::before{width:55%;right:-15%;top:-20%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.card h3{font:400 clamp(18px,2.7vw,25px)/1.25 var(--display),SchoolSafetyPoster,system-ui,sans-serif;letter-spacing:0}
+.card h3{font:400 clamp(18px,2.7vw,25px)/1.25 system-ui,sans-serif;letter-spacing:0}
 .card .bar-label>span{font-weight:550;overflow-wrap:anywhere}
-.card .bar-label strong,.column strong,.range time{font-family:Paperlogy,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card .bar-label strong,.column strong,.range time{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .card .column-label,.card .meta{font-family:system-ui,sans-serif}
 .average-card{display:grid;align-content:center}
 #song-pairs .bar{display:block;background:#241a35}
@@ -111,28 +102,28 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .toolbar:not([hidden]){display:grid;gap:12px;padding:12px;margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:15px}
 .filter-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .filter-field{display:inline-flex;align-items:center;gap:8px;padding:4px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;max-width:100%}
-.filter-field label{font:400 16px/1.1 SchoolSafetyPoster,system-ui,sans-serif;white-space:nowrap;color:var(--sub)}
-.filter-field select{min-width:0;max-width:100%;padding:5px 8px;background:var(--panel);border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
-.pair-chips button,.recap-nav a{font:700 13px/1.35 Paperlogy,system-ui,sans-serif}
+.filter-field label{font:400 16px/1.1 system-ui,sans-serif;white-space:nowrap;color:var(--sub)}
+.filter-field select{min-width:0;max-width:100%;padding:5px 8px;background:var(--panel);border:0;font:700 14px/1.4 system-ui,sans-serif}
+.pair-chips button,.recap-nav a{font:700 13px/1.35 system-ui,sans-serif}
 .toolbar .recap-nav{margin:0;padding-top:10px;border-top:1px solid var(--line)}
-.share-button{display:inline-flex;padding:8px 12px;border-radius:10px;text-decoration:none;background:#edafff;color:#281633;border:0;font:700 14px/1.4 Paperlogy,system-ui,sans-serif}
+.share-button{display:inline-flex;padding:8px 12px;border-radius:10px;text-decoration:none;background:#edafff;color:#281633;border:0;font:700 14px/1.4 system-ui,sans-serif}
 .track-role{--role-bg:#ffab80;--role-ink:#321a25}
 .track-role.closer{--role-bg:#d8b6ff;--role-ink:#281940}
-.track-role h3{font:400 23px/1.2 SchoolEraser,system-ui,sans-serif}
+.track-role h3{font:400 23px/1.2 system-ui,sans-serif}
 .role-lead{display:grid;gap:8px;padding:14px;margin-bottom:10px;border-radius:12px;background:linear-gradient(120deg,var(--role-bg),color-mix(in srgb,var(--role-bg) 75%,white));color:var(--role-ink)}
 .role-lead strong{font-size:clamp(20px,4vw,32px);line-height:1.15;overflow-wrap:anywhere}
-.role-lead span{font:700 14px/1.3 Paperlogy,system-ui,sans-serif}
+.role-lead span{font:700 14px/1.3 system-ui,sans-serif}
 .role-list li{padding:6px 0;border-bottom:1px solid var(--line)}
 .role-list li+li{margin-top:0}
 .role-list .bar{display:none}
 .track-role .role-list strong{color:var(--role-bg)}
-.pair-card h3{font:400 clamp(22px,3.5vw,36px)/1.2 SchoolEraser,SchoolSafetyPoster,system-ui,sans-serif}
+.pair-card h3{font:400 clamp(22px,3.5vw,36px)/1.2 system-ui,sans-serif}
 #song-pairs li{--pair-start:#443764;--pair-end:#282036;--pair-ink:#ddc8ff;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:14px;background:linear-gradient(145deg,var(--pair-start),var(--pair-end));border:1px solid color-mix(in srgb,var(--pair-ink) 38%,transparent)}
 #song-pairs li[data-tier="1"]{--pair-start:#7b3184;--pair-end:#3d255e;--pair-ink:#ffd1fa}
 #song-pairs li[data-tier="2"]{--pair-start:#5d408f;--pair-end:#302851;--pair-ink:#e8d1ff}
 #song-pairs li[data-tier="3"]{--pair-start:#3f4b84;--pair-end:#283352;--pair-ink:#d5dcff}
 #song-pairs .bar-label{display:grid;gap:8px}
-#song-pairs .bar-label>span{font:700 clamp(15px,2.4vw,19px)/1.35 Paperlogy,system-ui,sans-serif}
+#song-pairs .bar-label>span{font:700 clamp(15px,2.4vw,19px)/1.35 system-ui,sans-serif}
 #song-pairs .bar-label strong{color:var(--pair-ink);font-size:18px}
 #song-pairs .bar span{background:var(--pair-ink)}
 
@@ -149,6 +140,29 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #venue-podium .bar-label{width:100%;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:system-ui,sans-serif}
 #venue-podium .bar-label>span{font-size:clamp(17px,3vw,32px);font-weight:750;line-height:1.2;overflow-wrap:anywhere}
 #venue-podium .bar-label strong{font-size:clamp(16px,2.5vw,25px);margin-inline-start:auto}
+
+.cover h1,.chapter-header h2{font-weight:800;letter-spacing:-.045em}
+.track-role h3,.pair-card h3,.card h3{font-size:clamp(17px,2.7vw,24px);font-weight:750;letter-spacing:-.02em}
+.filter-field label,.pair-controls label{font-weight:700}
+.average-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px}
+.average-card h3,.average-card .chapter-value{margin:0}
+.average-card .chapter-value{font-size:clamp(26px,4vw,42px)}
+.average-card .meta{grid-column:1/-1}
+.rhythm-grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
+#months{padding-top:19px}
+#months .column{grid-template-rows:140px auto}
+#months .column-plot{position:relative}
+#months .column strong{position:absolute;left:50%;bottom:calc(var(--level) + 8px);transform:translateX(-50%);white-space:nowrap}
+#weekdays li{display:grid;grid-template-columns:3.3em minmax(0,1fr) 2.4em;gap:0 9px;align-items:center;font-size:13px}
+#weekdays li+li{margin-top:5px}
+#weekdays .bar-label{display:contents}
+#weekdays .bar-label>span{grid-area:1/1}
+#weekdays strong{grid-area:1/3;text-align:right;color:var(--ink)}
+#weekdays .bar{grid-area:1/2;margin:0;background:#4a3540;height:6px}
+#weekdays .bar span{background:#ac7781}
+#weekdays .weekday-peak .bar span,#weekdays .weekday-peak strong{color:var(--accent)}
+#weekdays .weekday-peak .bar span{background:var(--accent)}
+@media(max-width:670px){.rhythm-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -178,7 +192,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
   <div class="charts">
     <section class="card wide-card rhythm-grid">
       <div><h3>월별 공연</h3><ol class="columns" id="months"></ol></div>
-      <div><h3>요일별 공연</h3><ol class="columns" id="weekdays"></ol></div>
+      <div><h3>요일별 공연</h3><ol class="bars" id="weekdays"></ol></div>
     </section>
     <section class="card streak-card"><h3>최장 연속 공연</h3><p id="streak"></p><p class="meta">같은 날 여러 공연을 해도 하루로 계산해요.</p><ul class="ranges" id="streak-ranges"></ul></section>
     <section class="card streak-card"><h3>최장 공연 공백</h3><p id="gap-days"></p><p class="meta" id="gap-note"></p><ul class="ranges" id="gap-ranges"></ul></section>
@@ -193,10 +207,10 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
   <header class="chapter-header"><p class="record-context">가장 자주 부른 곡</p><h2 class="record-title" id="song-heading">어떤 곡을 불렀나</h2><p class="record-context" id="song-total"></p></header>
   <p class="meta" id="song-coverage"></p>
   <div class="charts" id="song-charts">
-    <details class="card ranking-details"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
-    <section class="card roles-card average-card"><h3>공연당 평균 곡 수</h3><p class="chapter-value" id="average-songs"></p><p class="meta" id="complete-coverage"></p></section>
+    <section class="card roles-card average-card wide-card"><h3>공연당 평균 곡 수</h3><p class="chapter-value" id="average-songs"></p><p class="meta" id="complete-coverage"></p></section>
     <section class="card track-role opener"><h3>오프닝 곡</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
     <section class="card track-role closer"><h3>마지막 곡</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
+    <details class="card ranking-details wide-card"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
     <section class="card wide-card pair-card">
       <h3>자주 함께 나온 곡 조합</h3>
       <div class="pair-chips" id="pair-chips" role="group" aria-label="자주 나온 곡 바로 선택"></div>
@@ -298,6 +312,7 @@ function renderBars(id, groups, labelFor, colorByCount = false, total = 0) {
   get(id).replaceChildren(...groups.map(([key, events]) => {
     const item = document.createElement('li');
     if (id === 'song-pairs') item.dataset.tier = String(counts.indexOf(events.length) + 1);
+    if (id === 'weekdays' && events.length === max) item.classList.add('weekday-peak');
     const line = document.createElement('span');
     line.className = 'bar-label';
     const name = document.createElement('span');
@@ -326,21 +341,21 @@ function renderColumns(id, groups, labelFor) {
   get(id).replaceChildren(...groups.map(([key, events]) => {
     const item = document.createElement('li');
     item.className = 'column';
-    item.style.setProperty('--heat', Math.round(events.length / max * 45) + '%');
     const count = document.createElement('strong');
     count.textContent = events.length + '회';
     const plot = document.createElement('div');
     plot.className = 'column-plot';
-    plot.setAttribute('aria-hidden', 'true');
+    plot.style.setProperty('--level', events.length / max * 100 + '%');
     const fill = document.createElement('span');
     fill.className = 'column-fill';
     fill.classList.toggle('is-peak', events.length === max);
     fill.style.height = events.length / max * 100 + '%';
-    plot.append(fill);
+    fill.setAttribute('aria-hidden', 'true');
+    plot.append(fill, count);
     const label = document.createElement('span');
     label.className = 'column-label';
     label.textContent = labelFor(key);
-    item.append(count, plot, label);
+    item.append(plot, label);
     return item;
   }));
 }
@@ -454,7 +469,7 @@ function render() {
   renderColumns('months', months.reverse(), month => select.value ? Number(month.slice(5)) + '월' : month.slice(2).replace('-', '.'));
   const weekdayGroups = groupBy(events, event => (new Date(event.date).getUTCDay() + 6) % 7);
   const byWeekday = new Map(weekdayGroups);
-  renderColumns('weekdays', weekdays.map((_, index) => [index, byWeekday.get(index) ?? []]), index => weekdays[index] + '요일');
+  renderBars('weekdays', weekdays.map((_, index) => [index, byWeekday.get(index) ?? []]), index => weekdays[index] + '요일');
   const streak = longestRuns(events);
   get('streak').textContent = streak.days + '일 연속';
   renderRanges('streak-ranges', streak.ranges);
