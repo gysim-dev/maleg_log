@@ -78,15 +78,22 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 .range time{white-space:nowrap;font-size:12px}
 .range-line{flex:1;height:3px;min-width:10px;border-radius:9px;background:var(--accent)}
 #top-venue,#song-coverage{margin:10px 0 14px}
-.song-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
-.song-table :is(th,td){padding:8px 4px;border-bottom:1px solid var(--line)}
-.song-table tbody th{font-weight:500;overflow-wrap:anywhere}
-.song-table td{white-space:nowrap;font-variant-numeric:tabular-nums}
 #song-pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:7px;margin-top:10px}
 #song-pairs li{margin:0;padding:10px;border:1px solid #685084;border-radius:9px;background:#37264f}
 #song-pairs .bar{display:none}
 @media(max-width:670px){.charts{grid-template-columns:1fr}.cover::before{right:-36%;top:-65%}.chapter-header::before{width:55%;right:-15%;top:-20%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.card h3{font:400 clamp(18px,2.7vw,25px)/1.25 var(--display),SchoolSafetyPoster,system-ui,sans-serif;letter-spacing:0}
+.card .bar-label>span{font-weight:550;overflow-wrap:anywhere}
+.card .bar-label strong,.column strong,.range time{font-family:Paperlogy,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card .column-label,.card .meta{font-family:system-ui,sans-serif}
+.average-card{display:grid;align-content:center}
+.pair-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pair-controls label{font-size:13px;font-weight:700}
+.pair-controls select{max-width:100%}
+#song-pairs .bar{display:block;background:#241a35}
+#song-pairs .bar span{background:var(--accent)}
+#song-pairs .bar-label{align-items:flex-start}
 </style>
 </head>
 <body>
@@ -122,13 +129,15 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
   <p class="meta" id="song-coverage"></p>
   <div class="charts" id="song-charts">
     <section class="card"><h3>곡별 공연 횟수</h3><ol class="bars" id="songs"></ol></section>
-    <section class="card"><h3>곡별 첫·최근 공연일</h3>
-      <table class="song-table"><thead><tr><th scope="col">곡</th><th scope="col">첫 공연</th><th scope="col">최근 공연</th></tr></thead><tbody id="song-dates"></tbody></table>
-    </section>
-    <section class="card roles-card wide-card"><h3>공연당 평균 곡 수</h3><p class="chapter-value" id="average-songs"></p><p class="meta" id="complete-coverage"></p></section>
+    <section class="card roles-card average-card"><h3>공연당 평균 곡 수</h3><p class="chapter-value" id="average-songs"></p><p class="meta" id="complete-coverage"></p></section>
     <section class="card roles-card"><h3>오프닝 곡 순위</h3><ol class="bars" id="opening-songs"></ol></section>
     <section class="card roles-card"><h3>마지막 곡 순위</h3><ol class="bars" id="closing-songs"></ol></section>
-    <section class="card wide-card"><h3>자주 함께 나온 곡 조합</h3><p class="meta">같은 세트리스트에 함께 나온 횟수예요.</p><ol class="bars" id="song-pairs"></ol></section>
+    <section class="card wide-card pair-card">
+      <h3>자주 함께 나온 곡 조합</h3>
+      <div class="pair-controls"><label for="pair-song">기준 곡</label><select id="pair-song"><option value="">전체 조합</option></select></div>
+      <p class="meta" id="pair-caption" aria-live="polite"></p>
+      <ol class="bars" id="song-pairs"></ol>
+    </section>
   </div>
 </section>
 </div>
@@ -262,34 +271,34 @@ function renderSongRecap(events) {
     ? '지난 공연 ' + events.length + '회 중 세트리스트가 등록된 ' + recorded.length + '회 기준이에요.'
     : '등록된 세트리스트가 없어요.';
   renderBars('songs', songs, title => title, true);
-  get('song-dates').replaceChildren(...songs.map(([title, shows]) => {
-    const row = document.createElement('tr');
-    const heading = document.createElement('th');
-    heading.scope = 'row';
-    heading.textContent = title;
-    row.append(heading);
-    const dates = shows.map(show => show.date).sort();
-    for (const date of [dates[0], dates.at(-1)]) {
-      const cell = document.createElement('td');
-      const time = document.createElement('time');
-      time.dateTime = date;
-      time.textContent = date.replaceAll('-', '.');
-      cell.append(time);
-      row.append(cell);
-    }
-    return row;
-  }));
-
   get('average-songs').textContent = complete.length
     ? (complete.reduce((sum, event) => sum + event.songs.length, 0) / complete.length).toFixed(1) + '곡'
     : '—';
   get('complete-coverage').textContent = '평균과 오프닝·마지막 곡 순위는 전체 세트리스트 ' + complete.length + '건 기준이에요.';
   renderBars('opening-songs', rank(groupBy(complete, event => singles.get(songKey(event.songs[0])).title)), title => title, true);
   renderBars('closing-songs', rank(groupBy(complete, event => singles.get(songKey(event.songs.at(-1))).title)), title => title, true);
-  const pairRanks = rank([...pairs].map(([key, shows]) => [
-    JSON.parse(key).map(song => singles.get(song).title).join(' + '), shows
-  ]));
-  renderBars('song-pairs', pairRanks.slice(0, 5), title => title, true);
+  const picker = get('pair-song');
+  const previouslySelected = picker.value;
+  picker.replaceChildren(new Option('전체 조합', ''), ...songs.map(([title]) => new Option(title, songKey(title))));
+  if (singles.has(previouslySelected)) picker.value = previouslySelected;
+  const updatePairs = () => {
+    const selected = picker.value;
+    const basis = singles.get(selected);
+    const pairRanks = rank([...pairs].flatMap(([key, shows]) => {
+      const members = JSON.parse(key);
+      if (selected && !members.includes(selected)) return [];
+      const label = members.filter(song => song !== selected).map(song => singles.get(song).title).join(' + ');
+      return [[label, shows]];
+    }));
+    renderBars('song-pairs', pairRanks.slice(0, 5), title => title, true);
+    get('pair-caption').textContent = !pairRanks.length
+      ? '함께 나온 곡 기록이 없어요.'
+      : basis
+        ? basis.title + '가 나온 ' + basis.shows.size + '회 중 함께 나온 곡 TOP 5예요.'
+        : '같은 공연에서 자주 함께 나온 두 곡 TOP 5예요. 곡을 고르면 그 곡의 조합을 볼 수 있어요.';
+  };
+  picker.onchange = updatePairs;
+  updatePairs();
 }
 
 function render() {
