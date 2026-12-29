@@ -141,6 +141,12 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 #song-pairs .bar-label>span{font:700 clamp(15px,2.4vw,19px)/1.35 Paperlogy,system-ui,sans-serif}
 #song-pairs .bar-label strong{color:var(--pair-ink);font-size:18px}
 #song-pairs .bar span{background:var(--pair-ink)}
+
+/* Keep recap typography consistent within cards and supporting text. */
+.card,.card :is(h3,p,summary,label,select,button,strong,span,time),
+.intro,.meta,.record-context,#status{
+  font-family:system-ui,sans-serif;
+}
 </style>
 </head>
 <body>
