@@ -215,17 +215,25 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 #song-pairs .bar-label strong small{margin-inline-start:7px;font-size:12px;font-weight:500}
 @media(max-width:620px){.rhythm-records-grid{grid-template-columns:minmax(0,1fr)}}
 .repertoire-card{min-width:0;--original-disc:#ff9a68;--cover-disc:#f7dc5f}
-.repertoire-disc{width:min(100%,160px);aspect-ratio:1;display:grid;place-items:center;margin:18px auto;border-radius:50%;background:conic-gradient(var(--original-disc) var(--original-share,0%),var(--cover-disc) 0);box-shadow:inset 0 0 0 6px #ffffff20}
-.repertoire-disc[hidden]{display:none}
-.repertoire-disc span{width:62%;aspect-ratio:1;display:grid;align-content:center;text-align:center;border-radius:50%;background:#211a2a;color:#fff;font-size:14px}
-.repertoire-disc strong{font-size:clamp(20px,3vw,28px)}
-.repertoire-legend,.artist-podium{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.repertoire-legend li,.artist-podium li{display:grid;gap:5px;padding:12px;border-radius:12px;background:#211a2a;color:#fff;overflow-wrap:anywhere}
-.repertoire-legend li:first-child{border-top:3px solid var(--original-disc)}
-.repertoire-legend li:last-child{border-top:3px solid var(--cover-disc)}
-.artist-podium li:first-child{grid-column:1/-1;background:linear-gradient(125deg,#e5c9fa,#f7dc5f);color:#251b2b;padding:16px}
-.artist-podium li:first-child strong{font-size:clamp(18px,3vw,26px)}
-.artist-podium small,.artist-podium span{font-weight:650}
+.repertoire-match{margin:14px 0 10px;padding:clamp(12px,2.5vw,22px);border-radius:16px;background:#211a2a}
+.match-scores{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center}
+.match-side{display:grid;gap:3px;color:var(--original-disc)}
+.match-side:last-child{color:var(--cover-disc)}
+.match-side strong{font-size:clamp(25px,4vw,54px);line-height:1.05;font-variant-numeric:tabular-nums}
+.match-side small{color:#fff}
+.match-vs{display:grid;place-items:center;width:32px;aspect-ratio:1;border:1px solid #ffffff44;border-radius:50%;color:#fff;font-size:12px;font-weight:750}
+.match-track{position:relative;display:grid;grid-template-columns:var(--original-share,50%) 1fr;height:14px;margin-top:15px;border-radius:999px;background:var(--cover-disc)}
+.match-track::before{content:"";background:var(--original-disc);border-radius:inherit}
+.match-track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#211a2a;box-shadow:0 0 0 1px #fff8}
+.artist-podium{list-style:none;margin:14px 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:5px;text-align:center}
+.artist-podium li{grid-column:var(--lane);grid-row:1;min-width:0;display:grid;align-content:end;gap:4px}
+.podium-name{overflow-wrap:anywhere;font-size:clamp(11px,1.5vw,16px);line-height:1.2}
+.podium-count{font-size:13px;font-weight:650}
+.podium-step{display:grid;place-items:center;min-height:var(--step);margin-top:4px;border-radius:10px 10px 2px 2px;background:var(--medal);color:#261b29;font-size:clamp(21px,3vw,34px);font-weight:800}
+.artist-podium li:nth-child(1){--lane:2;--step:90px;--medal:#f7dc5f}
+.artist-podium li:nth-child(2){--lane:1;--step:64px;--medal:#ded7f0}
+.artist-podium li:nth-child(3){--lane:3;--step:45px;--medal:#ffab7d}
+.artist-other{margin:6px 0 12px;padding-inline-start:20px;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -285,16 +293,20 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
     <section class="card wide-card"><h3>올해 무대를 채운 곡들</h3><ol class="bars" id="songs"></ol></section>
     <section class="card repertoire-card">
       <h3>우리 곡, 우리가 부른 커버곡</h3>
-      <div class="repertoire-disc" id="repertoire-disc" aria-hidden="true"><span>총 <strong id="repertoire-total"></strong></span></div>
-      <ul class="repertoire-legend">
-        <li><span>오리지널곡</span><strong id="original-share"></strong></li>
-        <li><span>커버곡</span><strong id="cover-share"></strong></li>
-      </ul>
+      <div class="repertoire-match" id="repertoire-match">
+        <div class="match-scores">
+          <div class="match-side"><span>오리지널곡</span><strong id="original-share"></strong><small id="original-count"></small></div>
+          <span class="match-vs" aria-hidden="true">VS</span>
+          <div class="match-side"><span>커버곡</span><strong id="cover-share"></strong><small id="cover-count"></small></div>
+        </div>
+        <div class="match-track" id="match-track" aria-hidden="true"></div>
+      </div>
       <p class="meta">원곡 가수가 확인된 곡을 연주할 때마다 1회로 세요.</p>
     </section>
     <section class="card repertoire-card">
       <h3>가장 자주 커버한 아티스트는?</h3>
       <ol class="artist-podium" id="cover-artists"></ol>
+      <ul class="artist-other" id="other-cover-artists" hidden></ul>
       <p class="meta" id="artist-coverage"></p>
     </section>
     <section class="card track-role opener"><h3>첫 곡부터 달려!</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
@@ -530,26 +542,39 @@ function renderSongRecap(events) {
   const total = creditedTracks.length;
   const originals = total - covers.length;
   const originalPercent = total ? Math.round(originals / total * 100) : 0;
-  get('repertoire-disc').hidden = !total;
-  get('repertoire-disc').style.setProperty('--original-share', (total ? originals / total * 100 : 0) + '%');
-  get('repertoire-total').textContent = total + '회';
-  get('original-share').textContent = total ? originalPercent + '% · ' + originals + '회' : '—';
-  get('cover-share').textContent = total ? (100 - originalPercent) + '% · ' + covers.length + '회' : '—';
+  get('match-track').hidden = !total;
+  get('match-track').style.display = total ? '' : 'none';
+  get('match-track').style.setProperty('--original-share', (total ? originals / total * 100 : 0) + '%');
+  get('original-share').textContent = total ? originalPercent + '%' : '—';
+  get('cover-share').textContent = total ? (100 - originalPercent) + '%' : '—';
+  get('original-count').textContent = originals + '회';
+  get('cover-count').textContent = covers.length + '회';
 
   const coverArtists = rank(groupBy(covers, artistKey).map(([, tracks]) => [tracks[0].artist, tracks]));
   let position = 0;
-  get('cover-artists').replaceChildren(...coverArtists.map(([artist, tracks], index) => {
+  const items = coverArtists.map(([artist, tracks], index) => {
     if (!index || tracks.length !== coverArtists[index - 1][1].length) position = index + 1;
     const item = document.createElement('li');
     const place = document.createElement('small');
     const name = document.createElement('strong');
     const frequency = document.createElement('span');
+    place.className = 'podium-step';
     place.textContent = position + '위';
+    name.className = 'podium-name';
     name.textContent = artist;
+    frequency.className = 'podium-count';
     frequency.textContent = tracks.length + '회';
-    item.append(place, name, frequency);
+    item.append(name, frequency, place);
     return item;
+  });
+  get('cover-artists').replaceChildren(...items.slice(0, 3));
+  const otherArtists = get('other-cover-artists');
+  otherArtists.replaceChildren(...items.slice(3).map(item => {
+    const row = document.createElement('li');
+    row.textContent = Array.from(item.children, child => child.textContent).join(' · ');
+    return row;
   }));
+  otherArtists.hidden = items.length <= 3;
   get('artist-coverage').textContent = covers.length
     ? '커버곡 ' + covers.length + '회 연주 기준이에요.'
     : '등록된 커버곡 기록이 없어요.';
