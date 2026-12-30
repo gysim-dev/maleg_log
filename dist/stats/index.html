@@ -215,17 +215,17 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 #song-pairs .bar-label strong small{margin-inline-start:7px;font-size:12px;font-weight:500}
 @media(max-width:620px){.rhythm-records-grid{grid-template-columns:minmax(0,1fr)}}
 .repertoire-card{min-width:0;--original-disc:#ff9a68;--cover-disc:#f7dc5f}
-.repertoire-match{margin:14px 0 10px;padding:clamp(12px,2.5vw,22px);border-radius:16px;background:#211a2a}
+.repertoire-match{margin:clamp(18px,2vw,28px) 0 14px;padding:0}
 .match-scores{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center}
 .match-side{display:grid;gap:3px;color:var(--original-disc)}
 .match-side:last-child{color:var(--cover-disc)}
 .match-side strong{font-size:clamp(25px,4vw,54px);line-height:1.05;font-variant-numeric:tabular-nums}
 .match-side small{color:#fff}
 .match-vs{display:grid;place-items:center;width:32px;aspect-ratio:1;border:1px solid #ffffff44;border-radius:50%;color:#fff;font-size:12px;font-weight:750}
-.match-track{position:relative;display:grid;grid-template-columns:var(--original-share,50%) 1fr;height:14px;margin-top:15px;border-radius:999px;background:var(--cover-disc)}
+.match-track{position:relative;display:grid;grid-template-columns:var(--original-share,50%) 1fr;height:14px;margin-top:clamp(16px,2vw,26px);border-radius:999px;background:var(--cover-disc)}
 .match-track::before{content:"";background:var(--original-disc);border-radius:inherit}
 .match-track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#211a2a;box-shadow:0 0 0 1px #fff8}
-.artist-podium{list-style:none;margin:14px 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:5px;text-align:center}
+.artist-podium{list-style:none;margin:clamp(18px,2vw,28px) 0 14px;padding:0;display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;align-items:end;gap:clamp(6px,1vw,14px);text-align:center}
 .artist-podium li{grid-column:var(--lane);grid-row:1;min-width:0;display:grid;align-content:end;gap:4px}
 .podium-name{overflow-wrap:anywhere;font-size:clamp(11px,1.5vw,16px);line-height:1.2}
 .podium-count{font-size:13px;font-weight:650}
@@ -235,6 +235,10 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 .artist-podium li:nth-child(3){--lane:3;--step:45px;--medal:#ffab7d}
 .artist-other{margin:6px 0 12px;padding-inline-start:20px;overflow-wrap:anywhere}
 
+.repertoire-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(14px,2vw,28px);align-items:stretch}
+.repertoire-grid .repertoire-card{margin:0}
+.repertoire-card h3{font-size:clamp(18px,2.2vw,24px);line-height:1.25}
+@media(max-width:780px){.repertoire-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -291,24 +295,26 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
   <p class="meta" id="song-coverage"></p>
   <div class="charts" id="song-charts">
     <section class="card wide-card"><h3>올해 무대를 채운 곡들</h3><ol class="bars" id="songs"></ol></section>
-    <section class="card repertoire-card">
-      <h3>우리 곡, 우리가 부른 커버곡</h3>
-      <div class="repertoire-match" id="repertoire-match">
-        <div class="match-scores">
-          <div class="match-side"><span>오리지널곡</span><strong id="original-share"></strong><small id="original-count"></small></div>
-          <span class="match-vs" aria-hidden="true">VS</span>
-          <div class="match-side"><span>커버곡</span><strong id="cover-share"></strong><small id="cover-count"></small></div>
+    <div class="repertoire-grid wide-card">
+      <section class="card repertoire-card">
+        <h3>우리 곡, 우리가 부른 커버곡</h3>
+        <div class="repertoire-match" id="repertoire-match">
+          <div class="match-scores">
+            <div class="match-side"><span>오리지널곡</span><strong id="original-share"></strong><small id="original-count"></small></div>
+            <span class="match-vs" aria-hidden="true">VS</span>
+            <div class="match-side"><span>커버곡</span><strong id="cover-share"></strong><small id="cover-count"></small></div>
+          </div>
+          <div class="match-track" id="match-track" aria-hidden="true"></div>
         </div>
-        <div class="match-track" id="match-track" aria-hidden="true"></div>
-      </div>
-      <p class="meta">원곡 가수가 확인된 곡을 연주할 때마다 1회로 세요.</p>
-    </section>
-    <section class="card repertoire-card">
-      <h3>가장 자주 커버한 아티스트는?</h3>
-      <ol class="artist-podium" id="cover-artists"></ol>
-      <ul class="artist-other" id="other-cover-artists" hidden></ul>
-      <p class="meta" id="artist-coverage"></p>
-    </section>
+        <p class="meta">원곡 가수가 확인된 곡을 연주할 때마다 1회로 세요.</p>
+      </section>
+      <section class="card repertoire-card">
+        <h3>가장 자주 커버한 아티스트는?</h3>
+        <ol class="artist-podium" id="cover-artists"></ol>
+        <ul class="artist-other" id="other-cover-artists" hidden></ul>
+        <p class="meta" id="artist-coverage"></p>
+      </section>
+    </div>
     <section class="card track-role opener"><h3>첫 곡부터 달려!</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
     <section class="card track-role closer"><h3>마지막은 이 곡으로!</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
     <section class="card wide-card pair-card">
