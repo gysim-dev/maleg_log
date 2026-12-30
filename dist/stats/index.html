@@ -247,7 +247,7 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
       <div><h3>월별 공연</h3><ol class="columns" id="months"></ol></div>
       <div><h3>요일별 공연</h3><ol class="weekday-heatmap bars" id="weekdays"></ol></div>
     </section>
-    <section class="card wide-card rhythm-records"><h3>공연 리듬</h3>
+    <section class="card wide-card rhythm-records"><h3 id="rhythm-heading">연속 공연과 공백</h3>
       <div class="rhythm-records-grid">
         <section class="record-block streak-record" aria-labelledby="streak-heading">
           <h4 id="streak-heading">최장 연속 공연</h4><p id="streak"></p>
@@ -563,6 +563,9 @@ function render() {
   get('streak').textContent = streak.days + '일 연속';
   renderRanges('streak-ranges', streak.ranges, true);
   const gap = longestGap(events);
+  get('rhythm-heading').textContent = streak.days && gap.days
+    ? `${streak.days}일 풀가동, ${gap.days}일 숨 고르기`
+    : streak.days ? `${streak.days}일 풀가동` : '연속 공연과 공백';
   get('gap-days').textContent = gap.days ? gap.days + '일' : '—';
   get('gap-note').textContent = gap.days
     ? '등록된 두 공연일 사이에 공연 기록이 없던 날짜예요.'
