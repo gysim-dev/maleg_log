@@ -228,6 +228,11 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 .artist-podium li:first-child{grid-column:1/-1;background:linear-gradient(125deg,#e5c9fa,#f7dc5f);color:#251b2b;padding:16px}
 .artist-podium li:first-child strong{font-size:clamp(18px,3vw,26px)}
 .artist-podium small,.artist-podium span{font-weight:650}
+
+.card.song-summary{align-items:center;justify-content:space-between;gap:6px 20px;padding:12px clamp(14px,3vw,22px);border-inline-start:3px solid var(--accent)}
+.average-stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.song-summary :is(h3,.meta){margin:0}
+.song-summary strong{font-size:clamp(21px,3vw,29px);font-weight:750;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -298,7 +303,10 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
       <ol class="artist-podium" id="cover-artists"></ol>
       <p class="meta" id="artist-coverage"></p>
     </section>
-    <div class="song-summary wide-card"><p>공연당 평균 <strong id="average-songs"></strong></p><p class="meta" id="complete-coverage"></p></div>
+    <section class="card song-summary wide-card">
+      <div class="average-stat"><h3>한 무대에 보통 몇 곡?</h3><strong id="average-songs"></strong></div>
+      <p class="meta" id="complete-coverage"></p>
+    </section>
     <section class="card track-role opener"><h3>첫 곡부터 달려!</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
     <section class="card track-role closer"><h3>마지막은 이 곡으로!</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
     <section class="card wide-card pair-card">
@@ -558,7 +566,7 @@ function renderSongRecap(events) {
   get('average-songs').textContent = complete.length
     ? (complete.reduce((sum, event) => sum + event.songs.length, 0) / complete.length).toFixed(1) + '곡'
     : '—';
-  get('complete-coverage').textContent = '평균과 오프닝·마지막 곡 순위는 전체 세트리스트 ' + complete.length + '건 기준이에요.';
+  get('complete-coverage').textContent = '전체 세트리스트 ' + complete.length + '건 기준 · 평균 및 첫 곡·마지막 곡 순위';
   renderRole('opening', rank(groupBy(complete, event => singles.get(songKey(event.songs[0])).title)));
   renderRole('closing', rank(groupBy(complete, event => singles.get(songKey(event.songs.at(-1))).title)));
   if (!singles.has(selectedPairSong)) selectedPairSong = '';
