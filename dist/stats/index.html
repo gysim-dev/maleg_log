@@ -585,12 +585,16 @@ async function load() {
     const schedule = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-panel="schedule"]');
     if (!schedule) throw new Error('Schedule missing');
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    // Count the 2026 year-end shows on their listed date, even while upcoming.
+    // Count DESTINESIA in the 2026 recap before the performance date.
+    // The countdown appearance takes place after midnight.
     const yearEndDate = '2026-12-31';
     pastEvents = [...schedule.querySelectorAll('.upcoming-event')].filter(card =>
       !/게스트\s*출연/.test(card.querySelector('.ticket-slot')?.textContent ?? '')
     ).map(card => ({
-      date: card.querySelector('.ticket-date')?.dateTime,
+      date: card.querySelector('.ticket-date')?.dateTime === yearEndDate &&
+        card.querySelector('h3')?.textContent.includes('PPI Countdown Live')
+        ? '2027-01-01'
+        : card.querySelector('.ticket-date')?.dateTime,
       title: card.querySelector('h3')?.textContent.trim(),
       venue: card.querySelector('.ticket-venue')?.textContent.trim() || '공연장 미기재',
       partial: card.querySelector('.ticket-setlist-toggle')?.textContent.includes('부분 확인') ?? false,
