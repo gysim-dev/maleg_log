@@ -585,16 +585,20 @@ async function load() {
     const schedule = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-panel="schedule"]');
     if (!schedule) throw new Error('Schedule missing');
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    pastEvents = [...schedule.querySelectorAll('.upcoming-event')].map(card => ({
+    // Count the 2026 year-end shows on their listed date, even while upcoming.
+    const yearEndDate = '2026-12-31';
+    pastEvents = [...schedule.querySelectorAll('.upcoming-event')].filter(card =>
+      !/게스트\s*출연/.test(card.querySelector('.ticket-slot')?.textContent ?? '')
+    ).map(card => ({
       date: card.querySelector('.ticket-date')?.dateTime,
       title: card.querySelector('h3')?.textContent.trim(),
       venue: card.querySelector('.ticket-venue')?.textContent.trim() || '공연장 미기재',
       partial: card.querySelector('.ticket-setlist-toggle')?.textContent.includes('부분 확인') ?? false,
-      songs: [...card.querySelectorAll('.ticket-setlist > li')]
+      songs: card.querySelector('.ticket-date')?.dateTime === yearEndDate ? [] : [...card.querySelectorAll('.ticket-setlist > li')]
         .filter(item => !item.querySelector('a'))
         .map(item => item.textContent.trim().replace(/^\d{1,2}:\d{2}\s*[·–-]?\s*/, '').split(' - ')[0].trim())
         .filter(Boolean)
-    })).filter(event => event.date && event.date < today && event.title)
+    })).filter(event => event.date && (event.date < today || event.date === yearEndDate) && event.title)
       .sort((a, b) => b.date.localeCompare(a.date));
 
     const years = [...new Set(pastEvents.map(event => event.date.slice(0, 4)))];
