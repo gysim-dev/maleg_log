@@ -271,6 +271,17 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
   <header class="chapter-header"><p class="record-context">가장 자주 부른 곡</p><h2 class="record-title" id="song-heading">어떤 곡을 불렀나</h2><p class="record-context" id="song-total"></p></header>
   <p class="meta" id="song-coverage"></p>
   <div class="charts" id="song-charts">
+    <details open class="card ranking-details wide-card"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
+    <section class="card wide-card">
+      <h3>오리지널곡 VS 커버곡</h3>
+      <p class="meta">원곡 가수가 확인된 곡 기준이에요. 같은 공연에서 여러 곡을 불렀으면 곡마다 1회로 세요.</p>
+      <ol class="bars" id="song-types"></ol>
+    </section>
+    <section class="card wide-card">
+      <h3>누구의 곡을 가장 자주 불렀을까?</h3>
+      <p class="meta" id="artist-coverage"></p>
+      <ol class="bars" id="original-artists"></ol>
+    </section>
     <div class="song-summary wide-card"><p>공연당 평균 <strong id="average-songs"></strong></p><p class="meta" id="complete-coverage"></p></div>
     <section class="card track-role opener"><h3>오프닝 곡</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
     <section class="card track-role closer"><h3>마지막 곡</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
@@ -280,7 +291,6 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
       <p class="meta" id="pair-caption" aria-live="polite"></p>
       <ol class="bars" id="song-pairs"></ol>
     </section>
-    <details open class="card ranking-details wide-card"><summary>곡별 전체 순위</summary><ol class="bars" id="songs"></ol></details>
   </div>
 </section>
 </div>
@@ -400,7 +410,7 @@ function renderBars(id, groups, labelFor, colorByCount = false, total = 0) {
     const name = document.createElement('span');
     name.textContent = labelFor(key);
     const count = document.createElement('strong');
-    if (id === 'song-pairs' && total) {
+    if ((id === 'song-pairs' || id === 'song-types') && total) {
       count.textContent = Math.round(events.length / total * 100) + '%';
       const frequency = document.createElement('small');
       frequency.textContent = events.length + '회';
@@ -500,6 +510,15 @@ function renderSongRecap(events) {
     ? '지난 공연 ' + events.length + '회 중 세트리스트가 등록된 ' + recorded.length + '회 기준이에요.'
     : '등록된 세트리스트가 없어요.';
   renderBars('songs', songs, title => title, true);
+  const creditedTracks = recorded.flatMap(event => event.tracks.filter(track => track.artist));
+  const credits = groupBy(creditedTracks, track => track.artist.replace(/\.$/, '').toLowerCase());
+  const originals = credits.find(([key]) => key === 'hikomaleg')?.[1] ?? [];
+  const covers = creditedTracks.filter(track => track.artist.replace(/\.$/, '').toLowerCase() !== 'hikomaleg');
+  renderBars('song-types', [['오리지널곡', originals], ['커버곡', covers]], label => label, true, creditedTracks.length);
+  renderBars('original-artists', rank(credits.map(([, tracks]) => [tracks[0].artist, tracks])), artist => artist, true);
+  get('artist-coverage').textContent = creditedTracks.length
+    ? '원곡 가수가 확인된 곡의 무대 ' + creditedTracks.length + '회 기준이에요.'
+    : '원곡 가수가 확인된 기록이 없어요.';
   get('average-songs').textContent = complete.length
     ? (complete.reduce((sum, event) => sum + event.songs.length, 0) / complete.length).toFixed(1) + '곡'
     : '—';
@@ -601,11 +620,18 @@ async function load() {
       title: card.querySelector('h3')?.textContent.trim(),
       venue: card.querySelector('.ticket-venue')?.textContent.trim() || '공연장 미기재',
       partial: card.querySelector('.ticket-setlist-toggle')?.textContent.includes('부분 확인') ?? false,
-      songs: card.querySelector('.ticket-date')?.dateTime === yearEndDate ? [] : [...card.querySelectorAll('.ticket-setlist > li')]
+      tracks: card.querySelector('.ticket-date')?.dateTime === yearEndDate ? [] : [...card.querySelectorAll('.ticket-setlist > li')]
         .filter(item => !item.querySelector('a'))
-        .map(item => item.textContent.trim().replace(/^\d{1,2}:\d{2}\s*[·–-]?\s*/, '').split(' - ')[0].trim())
-        .filter(Boolean)
-    })).filter(event => event.date && (event.date < today || event.date === yearEndDate) && event.title)
+        .map(item => {
+          const text = item.textContent.trim().replace(/^\d{1,2}:\d{2}\s*[·–-]?\s*/, '');
+          const separator = text.lastIndexOf(' - ');
+          return {
+            title: (separator < 0 ? text : text.slice(0, separator)).trim(),
+            artist: separator < 0 ? '' : text.slice(separator + 3).trim()
+          };
+        })
+        .filter(track => track.title)
+    })).map(event => ({ ...event, songs: event.tracks.map(track => track.title) })).filter(event => event.date && (event.date < today || event.date === yearEndDate) && event.title)
       .sort((a, b) => b.date.localeCompare(a.date));
 
     const years = [...new Set(pastEvents.map(event => event.date.slice(0, 4)))];
