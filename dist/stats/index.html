@@ -593,10 +593,10 @@ function renderSongRecap(events) {
   get('song-total').textContent = topSongCount ? topSongCount + '회 공연 · 전체 ' + songs.length + '곡' : '';
   get('song-charts').hidden = !recorded.length;
   get('song-coverage').textContent = recorded.length
-    ? '지난 공연 ' + events.length + '회 중 세트리스트가 등록된 ' + recorded.length + '회 기준이에요.'
+    ? '공연 ' + events.length + '회 중 세트리스트 등록 ' + recorded.length + '회 기준'
     : '등록된 세트리스트가 없어요.';
   if (!select.value || select.value === '2026') {
-    get('song-coverage').textContent += ' 12/31 DESTINESIA는 공연 횟수와 공연장 집계에 포함됐어요. 세트리스트는 미등록이라 곡 통계에서 제외했어요.';
+    get('song-coverage').textContent += recorded.length ? ' (12/31 DESTINESIA 세트리스트 미등록)' : ' 12/31 DESTINESIA 세트리스트도 미등록이에요.';
   }
   renderBars('songs', songs, title => title, true);
   const creditedTracks = recorded.flatMap(event => event.tracks.filter(track => track.artist));
