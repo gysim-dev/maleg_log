@@ -136,7 +136,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 /* Keep recap typography consistent within cards and supporting text. */
 .card,.chapter .card :is(h3,p,summary,label,select,button,strong,span,time),
 .intro,.meta,.record-context,#status,
-.card :is(#streak,#gap-days,#average-songs),
+.card :is(#streak,#gap-days),
 #song-pairs .bar-label>span,
 .card .pair-chips button{
   font-family:"Pretendard Variable",system-ui,sans-serif;
@@ -169,7 +169,7 @@ select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 
 body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,select),.share-button,
 .chapter .card :is(p,label,select,button,strong,span,time),
-.card :is(#streak,#gap-days,#average-songs),
+.card :is(#streak,#gap-days),
 #song-pairs .bar-label>span,#venue-podium .bar-label,.card .pair-chips button{
   font-family:"Pretendard Variable",system-ui,sans-serif;
 }
@@ -207,8 +207,6 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 .gap-record .range-line{height:2px;background:repeating-linear-gradient(90deg,#b99cae 0 5px,transparent 5px 9px)}
 .venue-ranking #venues li+li{margin-top:6px}
 .venue-ranking #venues .bar{height:5px;margin-top:3px}
-.song-summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;padding:3px 0 5px}
-.song-summary strong{color:var(--accent);font-weight:700}
 .track-role .role-list li{padding:4px 0;font-size:14px}
 .track-role .role-lead{min-height:88px;align-content:center}
 #song-pairs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -229,10 +227,6 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 .artist-podium li:first-child strong{font-size:clamp(18px,3vw,26px)}
 .artist-podium small,.artist-podium span{font-weight:650}
 
-.card.song-summary{align-items:center;justify-content:space-between;gap:6px 20px;padding:12px clamp(14px,3vw,22px);border-inline-start:3px solid var(--accent)}
-.average-stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
-.song-summary :is(h3,.meta){margin:0}
-.song-summary strong{font-size:clamp(21px,3vw,29px);font-weight:750;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -302,10 +296,6 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
       <h3>가장 자주 커버한 아티스트는?</h3>
       <ol class="artist-podium" id="cover-artists"></ol>
       <p class="meta" id="artist-coverage"></p>
-    </section>
-    <section class="card song-summary wide-card">
-      <div class="average-stat"><h3>한 무대에 보통 몇 곡?</h3><strong id="average-songs"></strong></div>
-      <p class="meta" id="complete-coverage"></p>
     </section>
     <section class="card track-role opener"><h3>첫 곡부터 달려!</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
     <section class="card track-role closer"><h3>마지막은 이 곡으로!</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
@@ -563,10 +553,6 @@ function renderSongRecap(events) {
   get('artist-coverage').textContent = covers.length
     ? '커버곡 ' + covers.length + '회 연주 기준이에요.'
     : '등록된 커버곡 기록이 없어요.';
-  get('average-songs').textContent = complete.length
-    ? (complete.reduce((sum, event) => sum + event.songs.length, 0) / complete.length).toFixed(1) + '곡'
-    : '—';
-  get('complete-coverage').textContent = '전체 세트리스트 ' + complete.length + '건 기준 · 평균 및 첫 곡·마지막 곡 순위';
   renderRole('opening', rank(groupBy(complete, event => singles.get(songKey(event.songs[0])).title)));
   renderRole('closing', rank(groupBy(complete, event => singles.get(songKey(event.songs.at(-1))).title)));
   if (!singles.has(selectedPairSong)) selectedPairSong = '';
