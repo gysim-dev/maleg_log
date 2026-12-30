@@ -306,13 +306,12 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
           </div>
           <div class="match-track" id="match-track" aria-hidden="true"></div>
         </div>
-        <p class="meta">원곡 가수가 확인된 곡을 연주할 때마다 1회로 세요.</p>
       </section>
       <section class="card repertoire-card">
         <h3>가장 자주 커버한 아티스트는?</h3>
         <ol class="artist-podium" id="cover-artists"></ol>
         <ul class="artist-other" id="other-cover-artists" hidden></ul>
-        <p class="meta" id="artist-coverage"></p>
+        <p class="meta" id="cover-empty" hidden>등록된 커버곡 기록이 없어요.</p>
       </section>
     </div>
     <section class="card track-role opener"><h3>첫 곡부터 달려!</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
@@ -581,9 +580,7 @@ function renderSongRecap(events) {
     return row;
   }));
   otherArtists.hidden = items.length <= 3;
-  get('artist-coverage').textContent = covers.length
-    ? '커버곡 ' + covers.length + '회 연주 기준이에요.'
-    : '등록된 커버곡 기록이 없어요.';
+  get('cover-empty').hidden = Boolean(covers.length);
   renderRole('opening', rank(groupBy(complete, event => singles.get(songKey(event.songs[0])).title)));
   renderRole('closing', rank(groupBy(complete, event => singles.get(songKey(event.songs.at(-1))).title)));
   if (!singles.has(selectedPairSong)) selectedPairSong = '';
