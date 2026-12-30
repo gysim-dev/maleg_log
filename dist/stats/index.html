@@ -216,6 +216,18 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 #song-pairs li:first-child .bar-label>span{font-size:clamp(18px,4vw,30px)}
 #song-pairs .bar-label strong small{margin-inline-start:7px;font-size:12px;font-weight:500}
 @media(max-width:620px){.rhythm-records-grid{grid-template-columns:minmax(0,1fr)}}
+.repertoire-card{min-width:0;--original-disc:#ff9a68;--cover-disc:#f7dc5f}
+.repertoire-disc{width:min(100%,160px);aspect-ratio:1;display:grid;place-items:center;margin:18px auto;border-radius:50%;background:conic-gradient(var(--original-disc) var(--original-share,0%),var(--cover-disc) 0);box-shadow:inset 0 0 0 6px #ffffff20}
+.repertoire-disc[hidden]{display:none}
+.repertoire-disc span{width:62%;aspect-ratio:1;display:grid;align-content:center;text-align:center;border-radius:50%;background:#211a2a;color:#fff;font-size:14px}
+.repertoire-disc strong{font-size:clamp(20px,3vw,28px)}
+.repertoire-legend,.artist-podium{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.repertoire-legend li,.artist-podium li{display:grid;gap:5px;padding:12px;border-radius:12px;background:#211a2a;color:#fff;overflow-wrap:anywhere}
+.repertoire-legend li:first-child{border-top:3px solid var(--original-disc)}
+.repertoire-legend li:last-child{border-top:3px solid var(--cover-disc)}
+.artist-podium li:first-child{grid-column:1/-1;background:linear-gradient(125deg,#e5c9fa,#f7dc5f);color:#251b2b;padding:16px}
+.artist-podium li:first-child strong{font-size:clamp(18px,3vw,26px)}
+.artist-podium small,.artist-podium span{font-weight:650}
 </style>
 </head>
 <body>
@@ -272,15 +284,19 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
   <p class="meta" id="song-coverage"></p>
   <div class="charts" id="song-charts">
     <section class="card wide-card"><h3>올해 무대를 채운 곡들</h3><ol class="bars" id="songs"></ol></section>
-    <section class="card wide-card">
+    <section class="card repertoire-card">
       <h3>우리 곡, 우리가 부른 커버곡</h3>
-      <p class="meta">원곡 가수가 확인된 곡 기준이에요. 같은 공연에서 여러 곡을 불렀으면 곡마다 1회로 세요.</p>
-      <ol class="bars" id="song-types"></ol>
+      <div class="repertoire-disc" id="repertoire-disc" aria-hidden="true"><span>총 <strong id="repertoire-total"></strong></span></div>
+      <ul class="repertoire-legend">
+        <li><span>오리지널곡</span><strong id="original-share"></strong></li>
+        <li><span>커버곡</span><strong id="cover-share"></strong></li>
+      </ul>
+      <p class="meta">원곡 가수가 확인된 곡을 연주할 때마다 1회로 세요.</p>
     </section>
-    <section class="card wide-card">
-      <h3>누구의 곡을 가장 자주 불렀을까?</h3>
+    <section class="card repertoire-card">
+      <h3>가장 자주 커버한 아티스트는?</h3>
+      <ol class="artist-podium" id="cover-artists"></ol>
       <p class="meta" id="artist-coverage"></p>
-      <ol class="bars" id="original-artists"></ol>
     </section>
     <div class="song-summary wide-card"><p>공연당 평균 <strong id="average-songs"></strong></p><p class="meta" id="complete-coverage"></p></div>
     <section class="card track-role opener"><h3>첫 곡부터 달려!</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
@@ -410,7 +426,7 @@ function renderBars(id, groups, labelFor, colorByCount = false, total = 0) {
     const name = document.createElement('span');
     name.textContent = labelFor(key);
     const count = document.createElement('strong');
-    if ((id === 'song-pairs' || id === 'song-types') && total) {
+    if (id === 'song-pairs' && total) {
       count.textContent = Math.round(events.length / total * 100) + '%';
       const frequency = document.createElement('small');
       frequency.textContent = events.length + '회';
@@ -511,14 +527,34 @@ function renderSongRecap(events) {
     : '등록된 세트리스트가 없어요.';
   renderBars('songs', songs, title => title, true);
   const creditedTracks = recorded.flatMap(event => event.tracks.filter(track => track.artist));
-  const credits = groupBy(creditedTracks, track => track.artist.replace(/\.$/, '').toLowerCase());
-  const originals = credits.find(([key]) => key === 'hikomaleg')?.[1] ?? [];
-  const covers = creditedTracks.filter(track => track.artist.replace(/\.$/, '').toLowerCase() !== 'hikomaleg');
-  renderBars('song-types', [['오리지널곡', originals], ['커버곡', covers]], label => label, true, creditedTracks.length);
-  renderBars('original-artists', rank(credits.map(([, tracks]) => [tracks[0].artist, tracks])), artist => artist, true);
-  get('artist-coverage').textContent = creditedTracks.length
-    ? '원곡 가수가 확인된 곡의 무대 ' + creditedTracks.length + '회 기준이에요.'
-    : '원곡 가수가 확인된 기록이 없어요.';
+  const artistKey = track => track.artist.replace(/\.$/, '').toLowerCase();
+  const covers = creditedTracks.filter(track => artistKey(track) !== 'hikomaleg');
+  const total = creditedTracks.length;
+  const originals = total - covers.length;
+  const originalPercent = total ? Math.round(originals / total * 100) : 0;
+  get('repertoire-disc').hidden = !total;
+  get('repertoire-disc').style.setProperty('--original-share', (total ? originals / total * 100 : 0) + '%');
+  get('repertoire-total').textContent = total + '회';
+  get('original-share').textContent = total ? originalPercent + '% · ' + originals + '회' : '—';
+  get('cover-share').textContent = total ? (100 - originalPercent) + '% · ' + covers.length + '회' : '—';
+
+  const coverArtists = rank(groupBy(covers, artistKey).map(([, tracks]) => [tracks[0].artist, tracks]));
+  let position = 0;
+  get('cover-artists').replaceChildren(...coverArtists.map(([artist, tracks], index) => {
+    if (!index || tracks.length !== coverArtists[index - 1][1].length) position = index + 1;
+    const item = document.createElement('li');
+    const place = document.createElement('small');
+    const name = document.createElement('strong');
+    const frequency = document.createElement('span');
+    place.textContent = position + '위';
+    name.textContent = artist;
+    frequency.textContent = tracks.length + '회';
+    item.append(place, name, frequency);
+    return item;
+  }));
+  get('artist-coverage').textContent = covers.length
+    ? '커버곡 ' + covers.length + '회 연주 기준이에요.'
+    : '등록된 커버곡 기록이 없어요.';
   get('average-songs').textContent = complete.length
     ? (complete.reduce((sum, event) => sum + event.songs.length, 0) / complete.length).toFixed(1) + '곡'
     : '—';
