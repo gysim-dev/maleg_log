@@ -239,6 +239,18 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 .repertoire-grid .repertoire-card{margin:0}
 .repertoire-card h3{font-size:clamp(18px,2.2vw,24px);line-height:1.25}
 @media(max-width:780px){.repertoire-grid{grid-template-columns:minmax(0,1fr)}}
+.setlist-feature[hidden]{display:none}
+.setlist-feature{position:relative;padding:clamp(20px,4vw,42px);border-radius:19px;background:#f0e7fb;color:#281a32;box-shadow:0 8px 20px #100a1826}
+.setlist-feature h3{margin:0 0 6px}
+.setlist-feature .feature-count{margin:0 0 18px;font-size:clamp(24px,4.8vw,48px);font-weight:800;line-height:1.14;letter-spacing:-.04em}
+.feature-songs{margin:0;padding:0;list-style:none;counter-reset:feature-song;border-top:1px dashed #71598c80}
+.feature-songs li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px;align-items:baseline;padding:8px 10px;border-bottom:1px dashed #71598c80;font-weight:650;overflow-wrap:anywhere}
+.feature-songs li::before{counter-increment:feature-song;content:counter(feature-song, decimal-leading-zero);font-variant-numeric:tabular-nums}
+.feature-songs li:first-child{background:#ffb389}
+.feature-songs li:last-child:not(:first-child){background:#dbbef7}
+.setlist-feature[data-mode="bookends"] .feature-songs li::before{content:none}
+.setlist-feature[data-mode="bookends"] .feature-songs li{grid-template-columns:1fr}
+.feature-basis{margin:12px 0 0;color:#594767;font-size:13px}
 </style>
 </head>
 <body>
@@ -314,6 +326,12 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
         <p class="meta" id="cover-empty" hidden>등록된 커버곡 기록이 없어요.</p>
       </section>
     </div>
+    <section class="setlist-feature wide-card" id="setlist-feature" aria-labelledby="feature-heading" hidden>
+      <h3 id="feature-heading">올해 가장 자주 본 셋리</h3>
+      <p class="feature-count" id="feature-count"></p>
+      <ol class="feature-songs" id="feature-songs" role="list"></ol>
+      <p class="feature-basis" id="feature-basis"></p>
+    </section>
     <section class="card track-role opener"><h3>첫 곡부터 달려!</h3><div class="role-lead" id="opening-lead"></div><ol class="bars role-list" id="opening-songs"></ol></section>
     <section class="card track-role closer"><h3>마지막은 이 곡으로!</h3><div class="role-lead" id="closing-lead"></div><ol class="bars role-list" id="closing-songs"></ol></section>
     <section class="card wide-card pair-card">
@@ -508,9 +526,37 @@ function renderRole(id, entries) {
   renderBars(id + '-songs', entries.filter(([, shows]) => shows.length < best), name => name);
 }
 
+function renderSetlistFeature(events) {
+  const card = get('setlist-feature');
+  card.hidden = !events.length;
+  if (!events.length) return;
+
+  const bySequence = rank(groupBy(events, event => JSON.stringify(event.songs.map(songKey))));
+  const repeated = bySequence[0][1].length > 1;
+  const byBookends = repeated ? [] : rank(groupBy(events, event =>
+    JSON.stringify([songKey(event.songs[0]), songKey(event.songs.at(-1))])
+  ));
+  const [, matching] = (repeated ? bySequence : byBookends)[0];
+  const representative = matching[0].songs;
+  const display = repeated ? representative : [
+    '첫 곡 · ' + representative[0],
+    '마지막 곡 · ' + representative.at(-1)
+  ];
+  card.dataset.mode = repeated ? 'sequence' : 'bookends';
+  get('feature-heading').textContent = repeated ? '올해 가장 자주 본 셋리' : '가장 많이 본 시작과 끝';
+  get('feature-count').textContent = (repeated ? '같은 순서로 ' : '이 조합으로 ') + matching.length + '회';
+  get('feature-songs').replaceChildren(...display.map(title => {
+    const row = document.createElement('li');
+    row.textContent = title;
+    return row;
+  }));
+  get('feature-basis').textContent = '전체 세트리스트 ' + events.length + '건 기준';
+}
+
 function renderSongRecap(events) {
   const recorded = events.filter(event => event.songs.length);
   const complete = recorded.filter(event => !event.partial);
+  renderSetlistFeature(complete);
   const singles = new Map();
   const pairs = new Map();
   for (const event of recorded) {
