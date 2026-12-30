@@ -241,7 +241,7 @@ body,.intro,.meta,.record-context,#status,.recap-nav a,.filter-field :is(label,s
 <button id="retry" type="button" hidden>다시 불러오기</button>
 <div id="dashboard" hidden>
 <section class="chapter shows" id="performance-recap" aria-labelledby="performance-heading">
-  <header class="chapter-header"><h2 id="performance-heading">얼마나 공연했나</h2><p class="chapter-value" id="total"></p><p class="record-context" id="peak-month"></p></header>
+  <header class="chapter-header"><p class="record-context" id="performance-heading">얼마나 공연했나</p><h2 class="record-title" id="total">공연 횟수</h2><p class="record-context" id="peak-month"></p></header>
   <div class="charts">
     <section class="card wide-card rhythm-grid">
       <div><h3>월별 공연</h3><ol class="columns" id="months"></ol></div>
@@ -544,7 +544,7 @@ function render() {
   const events = pastEvents.filter(event => !select.value || event.date.startsWith(select.value + '-'));
   const venues = groupBy(events, event => event.venue).sort((a, b) => b[1].length - a[1].length || sortKorean.compare(a[0], b[0]));
   const months = groupBy(events, event => event.date.slice(0, 7));
-  get('total').textContent = '총 ' + events.length + '번의 공연';
+  get('total').textContent = events.length + '회 공연';
   const peak = Math.max(0, ...months.map(([, shows]) => shows.length));
   const peakMonths = months.filter(([, shows]) => shows.length === peak).map(([month]) => month.slice(0, 4) + '년 ' + Number(month.slice(5)) + '월');
   get('peak-month').textContent = peak ? '가장 바빴던 달 · ' + peakMonths.join(' / ') + ' · ' + peak + '회' : '';
